@@ -12,7 +12,7 @@ func _ready() -> void:
     _build_ui()
 
 func _make_card_style() -> StyleBoxFlat:
-    var sb := StyleBoxFlat.new()
+    var sb: StyleBoxFlat = StyleBoxFlat.new()
     sb.bg_color = Color(0.055, 0.085, 0.12, 0.98)
     sb.border_color = Color(0.24, 0.78, 0.88, 0.85)
     sb.border_width_left = 2
@@ -26,12 +26,12 @@ func _make_card_style() -> StyleBoxFlat:
     return sb
 
 func _build_ui() -> void:
-    var bg := ColorRect.new()
+    var bg: ColorRect = ColorRect.new()
     bg.color = Color(0.035, 0.055, 0.075, 1.0)
     bg.set_anchors_preset(PRESET_FULL_RECT)
     add_child(bg)
 
-    var center := VBoxContainer.new()
+    var center: VBoxContainer = VBoxContainer.new()
     center.set_anchors_preset(PRESET_CENTER)
     center.offset_left = -380
     center.offset_right = 380
@@ -40,32 +40,32 @@ func _build_ui() -> void:
     center.add_theme_constant_override("separation", 18)
     add_child(center)
 
-    var studio_lbl := Label.new()
+    var studio_lbl: Label = Label.new()
     studio_lbl.text = "SUPRA STUDIO PRESENTS"
     studio_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     studio_lbl.add_theme_font_size_override("font_size", 22)
     studio_lbl.add_theme_color_override("font_color", Color(0.28, 0.85, 0.92))
     center.add_child(studio_lbl)
 
-    var title := Label.new()
+    var title: Label = Label.new()
     title.text = "ECHOES OF EARTH"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_font_size_override("font_size", 68)
     title.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
     center.add_child(title)
 
-    var subtitle := Label.new()
+    var subtitle: Label = Label.new()
     subtitle.text = "CHAPTER I: THE AWAKENING  •  LEVEL 1: OUTPOST ZERO"
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_font_size_override("font_size", 20)
     subtitle.add_theme_color_override("font_color", Color(0.68, 0.78, 0.84))
     center.add_child(subtitle)
 
-    var spacer := Control.new()
+    var spacer: Control = Control.new()
     spacer.custom_minimum_size = Vector2(0, 24)
     center.add_child(spacer)
 
-    var play_btn := _make_button("ENTER OUTPOST ZERO (PLAY)", true)
+    var play_btn: Button = _make_button("ENTER OUTPOST ZERO (PLAY)", true)
     play_btn.pressed.connect(func():
         GameState.trigger_haptic(30)
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
@@ -73,7 +73,7 @@ func _build_ui() -> void:
     )
     center.add_child(play_btn)
 
-    var journal_btn := _make_button("FIELD JOURNAL (SCIENCE & ANOMALY NOTES)")
+    var journal_btn: Button = _make_button("FIELD JOURNAL (SCIENCE & ANOMALY NOTES)")
     journal_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
         _refresh_journal()
@@ -81,22 +81,22 @@ func _build_ui() -> void:
     )
     center.add_child(journal_btn)
 
-    var settings_btn := _make_button("SETTINGS (GRAPHICS, TOUCH & AUDIO)")
+    var settings_btn: Button = _make_button("SETTINGS (GRAPHICS, TOUCH & AUDIO)")
     settings_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
         _open_modal(_settings_panel)
     )
     center.add_child(settings_btn)
 
-    var credits_btn := _make_button("CREDITS & OFFLINE PRIVACY")
+    var credits_btn: Button = _make_button("CREDITS & OFFLINE PRIVACY")
     credits_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
         _open_modal(_credits_panel)
     )
     center.add_child(credits_btn)
 
-    var footer := Label.new()
-    footer.text = "v0.2.1 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
+    var footer: Label = Label.new()
+    footer.text = "v0.3.0 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
     footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     footer.set_anchors_preset(PRESET_BOTTOM_WIDE)
     footer.offset_top = -54
@@ -105,7 +105,6 @@ func _build_ui() -> void:
     footer.add_theme_color_override("font_color", Color(0.50, 0.60, 0.68))
     add_child(footer)
 
-    # Full-screen dark dimmed backdrop behind modals (prevents text bleed-through)
     _modal_backdrop = ColorRect.new()
     _modal_backdrop.color = Color(0.01, 0.02, 0.03, 0.88)
     _modal_backdrop.set_anchors_preset(PRESET_FULL_RECT)
@@ -130,21 +129,26 @@ func _close_modals() -> void:
     _credits_panel.visible = false
 
 func _make_button(label_text: String, primary: bool = false) -> Button:
-    var btn := Button.new()
+    var btn: Button = Button.new()
     btn.text = label_text
     btn.custom_minimum_size = Vector2(0, 74)
     btn.add_theme_font_size_override("font_size", 24 if primary else 21)
-    var sb := StyleBoxFlat.new()
+    var sb: StyleBoxFlat = StyleBoxFlat.new()
     sb.bg_color = Color(0.08, 0.30, 0.36, 1.0) if primary else Color(0.10, 0.14, 0.19, 1.0)
     sb.border_color = Color(0.32, 0.92, 0.98, 0.9) if primary else Color(0.28, 0.38, 0.46, 0.8)
-    sb.border_width_left = 2; sb.border_width_right = 2; sb.border_width_top = 2; sb.border_width_bottom = 2
-    sb.corner_radius_top_left = 10; sb.corner_radius_top_right = 10
-    sb.corner_radius_bottom_left = 10; sb.corner_radius_bottom_right = 10
+    sb.border_width_left = 2
+    sb.border_width_right = 2
+    sb.border_width_top = 2
+    sb.border_width_bottom = 2
+    sb.corner_radius_top_left = 10
+    sb.corner_radius_top_right = 10
+    sb.corner_radius_bottom_left = 10
+    sb.corner_radius_bottom_right = 10
     btn.add_theme_stylebox_override("normal", sb)
     return btn
 
 func _make_modal(title_text: String) -> Array:
-    var panel := PanelContainer.new()
+    var panel: PanelContainer = PanelContainer.new()
     panel.visible = false
     panel.set_anchors_preset(PRESET_CENTER)
     panel.offset_left = -480
@@ -154,18 +158,18 @@ func _make_modal(title_text: String) -> Array:
     panel.add_theme_stylebox_override("panel", _make_card_style())
     add_child(panel)
 
-    var margin := MarginContainer.new()
+    var margin: MarginContainer = MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 32)
     margin.add_theme_constant_override("margin_right", 32)
     margin.add_theme_constant_override("margin_top", 26)
     margin.add_theme_constant_override("margin_bottom", 26)
     panel.add_child(margin)
 
-    var box := VBoxContainer.new()
+    var box: VBoxContainer = VBoxContainer.new()
     box.add_theme_constant_override("separation", 16)
     margin.add_child(box)
 
-    var h := Label.new()
+    var h: Label = Label.new()
     h.text = title_text
     h.add_theme_font_size_override("font_size", 30)
     h.add_theme_color_override("font_color", Color(0.32, 0.90, 0.98))
@@ -174,20 +178,20 @@ func _make_modal(title_text: String) -> Array:
     return [panel, box]
 
 func _build_settings_modal() -> void:
-    var res := _make_modal("SETTINGS — GRAPHICS, TOUCH & AUDIO")
+    var res: Array = _make_modal("SETTINGS — GRAPHICS, TOUCH & AUDIO")
     _settings_panel = res[0]
     var box: VBoxContainer = res[1]
 
-    var gfx_btn := _make_button("Graphics Quality: " + GameState.graphics_preset)
+    var gfx_btn: Button = _make_button("Graphics Quality: " + GameState.graphics_preset)
     gfx_btn.pressed.connect(func():
-        var order := ["Low", "Medium", "High", "Ultra"]
-        var idx := (order.find(GameState.graphics_preset) + 1) % order.size()
+        var order: Array = ["Low", "Medium", "High", "Ultra"]
+        var idx: int = (order.find(GameState.graphics_preset) + 1) % order.size()
         GameState.apply_graphics_preset(order[idx])
         gfx_btn.text = "Graphics Quality: " + GameState.graphics_preset
     )
     box.add_child(gfx_btn)
 
-    var hand_btn := _make_button("One-Handed Mode: " + ("ON" if GameState.one_handed_mode else "OFF"))
+    var hand_btn: Button = _make_button("One-Handed Mode: " + ("ON" if GameState.one_handed_mode else "OFF"))
     hand_btn.pressed.connect(func():
         GameState.one_handed_mode = not GameState.one_handed_mode
         hand_btn.text = "One-Handed Mode: " + ("ON" if GameState.one_handed_mode else "OFF")
@@ -195,7 +199,7 @@ func _build_settings_modal() -> void:
     )
     box.add_child(hand_btn)
 
-    var hap_btn := _make_button("Vibration Feedback: " + ("ON" if GameState.haptics_enabled else "OFF"))
+    var hap_btn: Button = _make_button("Vibration Feedback: " + ("ON" if GameState.haptics_enabled else "OFF"))
     hap_btn.pressed.connect(func():
         GameState.haptics_enabled = not GameState.haptics_enabled
         hap_btn.text = "Vibration Feedback: " + ("ON" if GameState.haptics_enabled else "OFF")
@@ -203,29 +207,29 @@ func _build_settings_modal() -> void:
     )
     box.add_child(hap_btn)
 
-    var vol_lbl := Label.new()
+    var vol_lbl: Label = Label.new()
     vol_lbl.text = "Master Volume"
     vol_lbl.add_theme_font_size_override("font_size", 20)
     box.add_child(vol_lbl)
 
-    var vol_slider := HSlider.new()
+    var vol_slider: HSlider = HSlider.new()
     vol_slider.min_value = 0.0
     vol_slider.max_value = 1.0
     vol_slider.step = 0.05
     vol_slider.value = AudioDirector.master_volume
     vol_slider.custom_minimum_size = Vector2(0, 44)
-    vol_slider.value_changed.connect(func(v):
+    vol_slider.value_changed.connect(func(v: float):
         AudioDirector.master_volume = v
         SaveVault.save_progress()
     )
     box.add_child(vol_slider)
 
-    var close_btn := _make_button("CLOSE & SAVE", true)
+    var close_btn: Button = _make_button("CLOSE & SAVE", true)
     close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)
 
 func _build_journal_modal() -> void:
-    var res := _make_modal("FIELD JOURNAL — DR. ARIA SEN")
+    var res: Array = _make_modal("FIELD JOURNAL — DR. ARIA SEN")
     _journal_panel = res[0]
     var box: VBoxContainer = res[1]
 
@@ -235,7 +239,7 @@ func _build_journal_modal() -> void:
     _journal_text.add_theme_font_size_override("normal_font_size", 21)
     box.add_child(_journal_text)
 
-    var close_btn := _make_button("CLOSE JOURNAL", true)
+    var close_btn: Button = _make_button("CLOSE JOURNAL", true)
     close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)
 
@@ -243,27 +247,28 @@ func _refresh_journal() -> void:
     if GameState.journal_entries.is_empty():
         _journal_text.text = "No entries recorded yet.
 
-Explore Outpost Zero and investigate the seismic desk, field recorder, and Piezolite specimen to unlock Verified Science and Anomaly Notes."
+Explore Outpost Zero and tap the seismic console, field recorder, coffee mug, or Piezolite specimen to unlock Verified Science and Anomaly Notes."
         return
-    var out := ""
+    var out: String = ""
     for id in GameState.journal_entries.keys():
         var e: Dictionary = GameState.journal_entries[id]
-        var badge := "[color=#4ce8ff][VERIFIED SCIENCE][/color]" if e.get("is_verified_science", false) else "[color=#ffba5a][ANOMALY NOTE][/color]"
+        var is_sci: bool = bool(e.get("is_verified_science", false))
+        var badge: String = "[color=#4ce8ff][VERIFIED SCIENCE][/color]" if is_sci else "[color=#ffba5a][ANOMALY NOTE][/color]"
         out += "%s [b]%s[/b]
 %s
 
-" % [badge, e.get("title", ""), e.get("summary", "")]
+" % [badge, str(e.get("title", "")), str(e.get("summary", ""))]
     _journal_text.text = out
 
 func _build_credits_modal() -> void:
-    var res := _make_modal("CREDITS & SECURITY")
+    var res: Array = _make_modal("CREDITS & SECURITY")
     _credits_panel = res[0]
     var box: VBoxContainer = res[1]
 
-    var info := Label.new()
+    var info: Label = Label.new()
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     info.add_theme_font_size_override("font_size", 21)
-    info.text = "ECHOES OF EARTH
+    info.text = "ECHOES OF EARTH v0.3.0
 A SuPra Studio Original
 
 Creator & Director: Suman Debnath
@@ -276,6 +281,6 @@ Privacy & Security Guarantee:
 - Local atomic save storage with SHA-256 integrity recovery."
     box.add_child(info)
 
-    var close_btn := _make_button("CLOSE", true)
+    var close_btn: Button = _make_button("CLOSE", true)
     close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)

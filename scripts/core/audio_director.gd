@@ -13,6 +13,7 @@ var _exploration_player: AudioStreamPlayer
 var _tension_player: AudioStreamPlayer
 var _discovery_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _step_player: AudioStreamPlayer
 
 var _target_ambient: float = 1.0
 var _target_exploration: float = 0.0
@@ -32,19 +33,23 @@ func _ready() -> void:
 
     _sfx_player = AudioStreamPlayer.new()
     add_child(_sfx_player)
+    _step_player = AudioStreamPlayer.new()
+    add_child(_step_player)
     set_mood("Exploration")
 
 func _create_loop_player(res_path: String) -> AudioStreamPlayer:
-    var p := AudioStreamPlayer.new()
-    var stream := load(res_path)
+    var p: AudioStreamPlayer = AudioStreamPlayer.new()
+    var stream: Resource = load(res_path)
     if stream is AudioStreamWAV:
-        stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-        stream.loop_begin = 0
-        stream.loop_end = int(stream.get_length() * stream.mix_rate)
-    p.stream = stream
+        var wav: AudioStreamWAV = stream
+        wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+        wav.loop_begin = 0
+        wav.loop_end = int(wav.get_length() * wav.mix_rate)
+    if stream is AudioStream:
+        p.stream = stream
     p.volume_db = -80.0
     add_child(p)
-    if stream != null:
+    if p.stream != null:
         p.play()
     return p
 
@@ -78,15 +83,23 @@ func set_mood(mood: String) -> void:
             _target_discovery = 1.0
 
 func play_sfx(res_path: String) -> void:
-    var s := load(res_path)
-    if s == null:
-        return
-    _sfx_player.stream = s
-    _sfx_player.volume_db = linear_to_db(max(0.0001, sfx_volume * master_volume))
-    _sfx_player.play()
+    var s: Resource = load(res_path)
+    if s is AudioStream:
+        _sfx_player.stream = s
+        _sfx_player.volume_db = linear_to_db(max(0.0001, sfx_volume * master_volume))
+        _sfx_player.play()
+
+func play_footstep(is_metal: bool) -> void:
+    var path: String = "res://assets/audio/sfx_step_metal.wav" if is_metal else "res://assets/audio/sfx_step_gravel.wav"
+    var s: Resource = load(path)
+    if s is AudioStream:
+        _step_player.stream = s
+        _step_player.pitch_scale = randf_range(0.92, 1.08)
+        _step_player.volume_db = linear_to_db(max(0.0001, sfx_volume * master_volume * 0.55))
+        _step_player.play()
 
 func _process(delta: float) -> void:
-    var speed := 1.4 * delta
+    var speed: float = 1.4 * delta
     _cur_ambient = move_toward(_cur_ambient, _target_ambient * ambient_volume * master_volume, speed)
     _cur_exploration = move_toward(_cur_exploration, _target_exploration * music_volume * master_volume, speed)
     _cur_tension = move_toward(_cur_tension, _target_tension * music_volume * master_volume, speed)

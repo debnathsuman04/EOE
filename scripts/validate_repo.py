@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated structural, asset, and OWASP MASVS security validator for ECHOES OF EARTH v0.2.1."""
+"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.3.0."""
 
 import json
 import sys
@@ -20,11 +20,15 @@ def check_required_files():
         "assets/audio/stem_exploration_piano.wav",
         "assets/audio/stem_tension_drone.wav",
         "assets/audio/stem_discovery_swell.wav",
+        "assets/audio/sfx_step_gravel.wav",
+        "assets/audio/sfx_step_metal.wav",
         "scenes/main_menu.tscn",
         "scenes/level1_outpost_zero.tscn",
         "scripts/core/game_state.gd",
         "scripts/core/audio_director.gd",
         "scripts/core/save_vault.gd",
+        "scripts/ui/circular_joystick.gd",
+        "scripts/ui/seismic_radar.gd",
         "scripts/ui/main_menu.gd",
         "scripts/levels/level1_outpost_zero.gd",
     ]
@@ -32,6 +36,17 @@ def check_required_files():
         p = ROOT / rel
         if not p.exists() or p.stat().st_size == 0:
             ERRORS.append(f"Missing or empty required file: {rel}")
+
+
+def check_gdscript_strictness():
+    # Catch unsafe := inference on Variant/untyped expressions before Godot CI even runs!
+    for gd in sorted(ROOT.rglob("*.gd")):
+        for lineno, line in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            if ":=" in stripped or "Array[" in stripped:
+                ERRORS.append(f"Strict-typing guard: replace ':=' with explicit type in {gd.relative_to(ROOT)}:{lineno}: {stripped}")
 
 
 def check_export_security():
@@ -61,6 +76,7 @@ def check_json():
 
 def main():
     check_required_files()
+    check_gdscript_strictness()
     check_export_security()
     check_json()
     if ERRORS:
@@ -68,7 +84,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.2.1 verified.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.3.0 strictly validated.")
 
 
 if __name__ == "__main__":

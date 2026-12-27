@@ -1,9 +1,9 @@
 extends Node
 
-const PRIMARY_PATH := "user://eoe_slot1.dat"
-const BACKUP_PATH := "user://eoe_slot1.bak"
-const TEMP_PATH := "user://eoe_slot1.tmp"
-const INTEGRITY_SALT := "SuPraStudio::EOE::v0.2.1::OfflineFirst"
+const PRIMARY_PATH: String = "user://eoe_slot1.dat"
+const BACKUP_PATH: String = "user://eoe_slot1.bak"
+const TEMP_PATH: String = "user://eoe_slot1.tmp"
+const INTEGRITY_SALT: String = "SuPraStudio::EOE::v0.3.0::OfflineFirst"
 
 func _ready() -> void:
     load_progress()
@@ -12,8 +12,8 @@ func _compute_hash(payload_json: String) -> String:
     return (INTEGRITY_SALT + payload_json).sha256_text()
 
 func save_progress() -> bool:
-    var data := {
-        "schema_version": 2,
+    var data: Dictionary = {
+        "schema_version": 3,
         "chapter": GameState.current_chapter,
         "level": GameState.current_level,
         "curiosity_phase": GameState.curiosity_phase,
@@ -28,19 +28,19 @@ func save_progress() -> bool:
         "ambient_volume": AudioDirector.ambient_volume,
         "sfx_volume": AudioDirector.sfx_volume
     }
-    var json_str := JSON.stringify(data)
-    var envelope := JSON.stringify({
+    var json_str: String = JSON.stringify(data)
+    var envelope: String = JSON.stringify({
         "sha256": _compute_hash(json_str),
         "payload": json_str
     })
 
-    var f := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+    var f: FileAccess = FileAccess.open(TEMP_PATH, FileAccess.WRITE)
     if f == null:
         return false
     f.store_string(envelope)
     f.close()
 
-    var dir := DirAccess.open("user://")
+    var dir: DirAccess = DirAccess.open("user://")
     if dir == null:
         return false
     if FileAccess.file_exists(PRIMARY_PATH):
@@ -56,18 +56,20 @@ func load_progress() -> bool:
 func _try_load_file(path: String) -> bool:
     if not FileAccess.file_exists(path):
         return false
-    var raw := FileAccess.get_file_as_string(path)
+    var raw: String = FileAccess.get_file_as_string(path)
     var env = JSON.parse_string(raw)
     if typeof(env) != TYPE_DICTIONARY:
         return false
-    var payload_str: String = str(env.get("payload", ""))
-    var stored_hash: String = str(env.get("sha256", ""))
+    var env_dict: Dictionary = env
+    var payload_str: String = str(env_dict.get("payload", ""))
+    var stored_hash: String = str(env_dict.get("sha256", ""))
     if _compute_hash(payload_str) != stored_hash:
         return false
 
-    var data = JSON.parse_string(payload_str)
-    if typeof(data) != TYPE_DICTIONARY:
+    var parsed = JSON.parse_string(payload_str)
+    if typeof(parsed) != TYPE_DICTIONARY:
         return false
+    var data: Dictionary = parsed
 
     GameState.current_chapter = int(data.get("chapter", 1))
     GameState.current_level = int(data.get("level", 1))
@@ -76,8 +78,12 @@ func _try_load_file(path: String) -> bool:
     GameState.one_handed_mode = bool(data.get("one_handed_mode", false))
     GameState.haptics_enabled = bool(data.get("haptics_enabled", true))
     GameState.graphics_preset = str(data.get("graphics_preset", "Medium"))
-    GameState.journal_entries = data.get("journal_entries", {})
-    GameState.completed_levels = data.get("completed_levels", [])
+    var j_val = data.get("journal_entries", {})
+    if typeof(j_val) == TYPE_DICTIONARY:
+        GameState.journal_entries = j_val
+    var c_val = data.get("completed_levels", [])
+    if typeof(c_val) == TYPE_ARRAY:
+        GameState.completed_levels = c_val
 
     AudioDirector.master_volume = float(data.get("master_volume", 1.0))
     AudioDirector.music_volume = float(data.get("music_volume", 0.85))

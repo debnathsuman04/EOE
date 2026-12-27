@@ -2,7 +2,7 @@
   "game": "ECHOES OF EARTH",
   "studio": "SuPra Studio",
   "creator": "Suman Debnath",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "engine": "Godot 4.3 (Vulkan Mobile PBR)",
   "chapters": [
     {
@@ -12,7 +12,7 @@
         {
           "id": 1,
           "title": "Outpost Zero",
-          "status": "playable_vertical_slice"
+          "status": "playable_vertical_slice_v0.3"
         },
         {
           "id": 2,

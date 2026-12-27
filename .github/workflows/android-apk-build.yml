@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run EOE Security & Integrity Validator
+      - name: Run EOE Security, Type-Safety & Integrity Validator
         run: python3 scripts/validate_repo.py
 
       - name: Set up Java 17
@@ -50,7 +50,7 @@ jobs:
         run: |
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --import --quit || true
 
-      - name: Smoke-Test Main Menu & Level 1 Scripts in Godot 4.3 (Zero Script Errors Gate)
+      - name: Smoke-Test Main Menu & Level 1 Scripts in Godot 4.3
         run: |
           set -o pipefail
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . res://scenes/main_menu.tscn --quit-after 2 2>&1 | tee /tmp/menu_test.log
@@ -63,11 +63,11 @@ jobs:
 
       - name: Export Signed Android APK
         run: |
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.2.1.apk
-          ls -lh build/echoes-of-earth-v0.2.1.apk
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.3.0.apk
+          ls -lh build/echoes-of-earth-v0.3.0.apk
 
       - name: Upload Installable Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: echoes-of-earth-v0.2.1-apk
-          path: build/echoes-of-earth-v0.2.1.apk
+          name: echoes-of-earth-v0.3.0-apk
+          path: build/echoes-of-earth-v0.3.0.apk

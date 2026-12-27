@@ -8,7 +8,7 @@ signal level_completed(level_id: int)
 var current_chapter: int = 1
 var current_level: int = 1
 var curiosity_phase: String = "Discover"
-var current_objective: String = "Walk into Outpost Zero and inspect the Field Recorder, Piezolite, or Seismic Console."
+var current_objective: String = "Step inside Outpost Zero and tap the Field Recorder, Piezolite, or Seismic Console."
 
 var camera_sensitivity: float = 0.28
 var one_handed_mode: bool = false
@@ -31,7 +31,7 @@ func set_objective(text: String) -> void:
 func unlock_journal(id: String, title: String, summary: String, is_verified_science: bool) -> bool:
     if journal_entries.has(id):
         return false
-    var entry := {
+    var entry: Dictionary = {
         "id": id,
         "title": title,
         "summary": summary,
@@ -51,7 +51,7 @@ func mark_level_complete(level_id: int) -> void:
 
 func apply_graphics_preset(preset: String) -> void:
     graphics_preset = preset
-    var vp := get_viewport()
+    var vp: Viewport = get_viewport()
     if vp == null:
         return
     match preset:
