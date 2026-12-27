@@ -1,0 +1,116 @@
+{
+  "game": "ECHOES OF EARTH",
+  "studio": "SuPra Studio",
+  "creator": "Suman Debnath",
+  "version": "0.1.0",
+  "chapters": [
+    {
+      "chapter": 1,
+      "name": "The Awakening",
+      "levels": [
+        {
+          "id": 1,
+          "title": "Outpost Zero",
+          "biome": "Misty Pine Ridge (Dawn)",
+          "science": "Seismology & P/S-Wave Triangulation",
+          "mood": "Exploration"
+        },
+        {
+          "id": 2,
+          "title": "The Singing Ravine",
+          "biome": "Wet Slate Canyon (Rain)",
+          "science": "Acoustic Resonance & Rock Harmonics",
+          "mood": "Tension"
+        },
+        {
+          "id": 3,
+          "title": "The Glass Sinkhole",
+          "biome": "Subterranean Limestone Cavern",
+          "science": "Karst Geology & CO2 Density",
+          "mood": "Discovery"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "name": "The Forgotten World",
+      "levels": [
+        {
+          "id": 4,
+          "title": "The Overgrown Observatory",
+          "biome": "Sunlit Cloud Forest",
+          "science": "Optics, Spectrums & Botany",
+          "mood": "Exploration"
+        },
+        {
+          "id": 5,
+          "title": "Saltwater Mirror",
+          "biome": "Tidal Mangrove Flats",
+          "science": "Osmosis, Tides & Coastal Ecology",
+          "mood": "AmbientOnly"
+        },
+        {
+          "id": 6,
+          "title": "The Basalt Archive",
+          "biome": "Volcanic Columns",
+          "science": "Geomagnetism & Basalt Formations",
+          "mood": "Tension"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "name": "The Distortion",
+      "levels": [
+        {
+          "id": 7,
+          "title": "Stormfront Station",
+          "biome": "High-Altitude Weather Tower",
+          "science": "Atmospheric Electricity & Faraday Shielding",
+          "mood": "Tension"
+        },
+        {
+          "id": 8,
+          "title": "The Shifting Corridor",
+          "biome": "Flooded Research Bunker",
+          "science": "Wave Interference & Spatial Deduction",
+          "mood": "Silence"
+        },
+        {
+          "id": 9,
+          "title": "The Whiteout Crossing",
+          "biome": "Glacial Ridge (Night)",
+          "science": "Thermodynamics & Ice-Core Stratigraphy",
+          "mood": "Tension"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "name": "The Truth",
+      "levels": [
+        {
+          "id": 10,
+          "title": "The Deep Array",
+          "biome": "Underground Geothermal Vault",
+          "science": "Geothermal Engineering & Fluid Pressure",
+          "mood": "Tension"
+        },
+        {
+          "id": 11,
+          "title": "Fracture Point",
+          "biome": "Collapsing Echo Valley",
+          "science": "Ecological Interdependence & Dampening",
+          "mood": "Climax"
+        },
+        {
+          "id": 12,
+          "title": "The Resonance Chamber",
+          "biome": "Heart of the Piezolite Vein",
+          "science": "Harmonic Synthesis & Planetary Systems",
+          "mood": "Discovery"
+        }
+      ]
+    }
+  ]
+}
