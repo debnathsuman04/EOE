@@ -13,6 +13,7 @@ var current_objective: String = "Step inside Outpost Zero and tap the Field Reco
 var camera_sensitivity: float = 0.28
 var one_handed_mode: bool = false
 var haptics_enabled: bool = true
+var intro_played: bool = false
 var graphics_preset: String = "Medium"
 
 var journal_entries: Dictionary = {}

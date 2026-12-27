@@ -35,6 +35,10 @@ var _ravine_flare_light: OmniLight3D
 var _ravine_flare_active: bool = false
 var _climax_timer: float = 0.0
 var _beacon_pulse_time: float = 0.0
+var _flashlight: SpotLight3D
+var _flashlight_on: bool = false
+var _flashlight_btn: Button
+var _wind_player: AudioStreamPlayer
 
 # HUD & Modals
 var _objective_lbl: Label
@@ -65,7 +69,9 @@ const STATION_DATA: Array = [
 func _ready() -> void:
     _build_environment()
     _build_sculpted_ridge_terrain()
+    _build_himalayan_peaks_ring()
     _build_outpost_zero_world()
+    _start_himalayan_wind()
     _build_player()
     _build_touch_hud()
     _build_seismic_puzzle_ui()
@@ -263,6 +269,57 @@ func _add_boulder(pos: Vector3, scale_vec: Vector3, rot_y: float, mat: Material)
     mi.rotation_degrees = Vector3(12.0, rot_y, -8.0)
     add_child(mi)
 
+
+func _start_himalayan_wind() -> void:
+    var wres: Resource = load("res://assets/audio/amb_himalayan_wind.wav")
+    if wres is AudioStreamWAV:
+        var wav: AudioStreamWAV = wres
+        wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+        wav.loop_begin = 0
+        wav.loop_end = int(wav.get_length() * wav.mix_rate)
+        _wind_player = AudioStreamPlayer.new()
+        _wind_player.stream = wav
+        _wind_player.volume_db = -10.0
+        add_child(_wind_player)
+        _wind_player.play()
+
+func _build_himalayan_peaks_ring() -> void:
+    # Majestic distant snow-capped Himalayan mountain range ringing the horizon
+    var st: SurfaceTool = SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var segs: int = 64
+    var r_inner: float = 48.0
+    var r_peak: float = 92.0
+    var col_base: Color = Color(0.14, 0.17, 0.21)
+    var col_snow: Color = Color(0.84, 0.88, 0.92)
+
+    for i in range(segs):
+        var a0: float = (float(i) / float(segs)) * TAU
+        var a1: float = (float(i + 1) / float(segs)) * TAU
+        var h0: float = 16.0 + abs(sin(a0 * 5.0 + 0.4)) * 22.0 + abs(cos(a0 * 11.0)) * 9.0
+        var h1: float = 16.0 + abs(sin(a1 * 5.0 + 0.4)) * 22.0 + abs(cos(a1 * 11.0)) * 9.0
+        var p_in0: Vector3 = Vector3(cos(a0) * r_inner, -2.0, sin(a0) * r_inner)
+        var p_in1: Vector3 = Vector3(cos(a1) * r_inner, -2.0, sin(a1) * r_inner)
+        var p_pk0: Vector3 = Vector3(cos(a0) * r_peak, h0, sin(a0) * r_peak)
+        var p_pk1: Vector3 = Vector3(cos(a1) * r_peak, h1, sin(a1) * r_peak)
+
+        st.set_color(col_base); st.add_vertex(p_in0)
+        st.set_color(col_base); st.add_vertex(p_in1)
+        st.set_color(col_snow); st.add_vertex(p_pk1)
+
+        st.set_color(col_base); st.add_vertex(p_in0)
+        st.set_color(col_snow); st.add_vertex(p_pk1)
+        st.set_color(col_snow); st.add_vertex(p_pk0)
+
+    st.generate_normals()
+    var mi: MeshInstance3D = MeshInstance3D.new()
+    mi.mesh = st.commit()
+    var m: StandardMaterial3D = StandardMaterial3D.new()
+    m.vertex_color_use_as_albedo = true
+    m.roughness = 0.94
+    mi.material_override = m
+    add_child(mi)
+
 func _build_outpost_zero_world() -> void:
     var mat_wood: StandardMaterial3D = _make_pbr_mat("res://assets/textures/wood_cabin_albedo.png", "res://assets/textures/wood_cabin_normal.png", Color(0.38, 0.28, 0.20), 0.78, 0.04, Vector3(2, 1.5, 1))
     var mat_steel: StandardMaterial3D = _make_pbr_mat("res://assets/textures/steel_panel_albedo.png", "res://assets/textures/steel_panel_normal.png", Color(0.42, 0.46, 0.50), 0.36, 0.74, Vector3(2, 2, 1))
@@ -293,9 +350,52 @@ func _build_outpost_zero_world() -> void:
     _add_box(self, Vector3(4.35, 3.70, -6.5), Vector3(0.32, 1.18, 7.0), mat_wood)
     _add_box(self, Vector3(4.35, 2.14, -9.2), Vector3(0.32, 4.28, 1.6), mat_wood)
     _add_box(self, Vector3(4.35, 2.14, -3.8), Vector3(0.32, 4.28, 1.6), mat_wood)
-    # Window sill & top trim
+    # Window sill, top trim, timber mullions & translucent tinted glass pane
     _add_box(self, Vector3(4.35, 1.52, -6.5), Vector3(0.42, 0.10, 4.0), mat_dark_timber, false)
     _add_box(self, Vector3(4.35, 3.12, -6.5), Vector3(0.42, 0.10, 4.0), mat_dark_timber, false)
+    _add_box(self, Vector3(4.35, 2.32, -6.5), Vector3(0.10, 1.60, 0.08), mat_dark_timber, false)
+    _add_box(self, Vector3(4.35, 2.32, -7.8), Vector3(0.10, 1.60, 0.08), mat_dark_timber, false)
+    _add_box(self, Vector3(4.35, 2.32, -5.2), Vector3(0.10, 1.60, 0.08), mat_dark_timber, false)
+    var glass_mat: StandardMaterial3D = StandardMaterial3D.new()
+    glass_mat.albedo_color = Color(0.62, 0.78, 0.86, 0.14)
+    glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass_mat.roughness = 0.08
+    glass_mat.metallic = 0.15
+    _add_box(self, Vector3(4.35, 2.32, -6.5), Vector3(0.03, 1.55, 3.85), glass_mat, false)
+
+    # LIVED-IN CABIN: Inspectable Corkboard Mystery Wall on West Wall (tappable clue!)
+    var cork_mat: StandardMaterial3D = StandardMaterial3D.new()
+    var cork_tex: Resource = load("res://assets/textures/corkboard_mystery.png")
+    if cork_tex is Texture2D:
+        cork_mat.albedo_texture = cork_tex
+    else:
+        cork_mat.albedo_color = Color(0.48, 0.35, 0.24)
+    cork_mat.roughness = 0.86
+    var corkboard: MeshInstance3D = _add_box(self, Vector3(-4.15, 2.05, -6.6), Vector3(0.08, 1.35, 2.15), cork_mat, true, "mystery_corkboard")
+    _interactables.append({"node": corkboard, "id": "mystery_corkboard", "label": "INSPECT MYSTERY CORKBOARD"})
+
+    # LIVED-IN CABIN: Steel Equipment Shelving Rack + Sample Canisters (Back-Left Corner)
+    for sy in [0.45, 1.15, 1.85]:
+        _add_box(self, Vector3(-3.65, sy, -9.15), Vector3(1.10, 0.06, 0.55), mat_steel, false)
+    for sx in [-4.15, -3.15]:
+        _add_box(self, Vector3(sx, 1.15, -9.15), Vector3(0.06, 2.25, 0.50), mat_steel, true)
+    _add_box(self, Vector3(-3.80, 1.36, -9.15), Vector3(0.28, 0.36, 0.28), mat_dark_timber, false)
+    _add_box(self, Vector3(-3.42, 1.32, -9.12), Vector3(0.22, 0.28, 0.22), mat_concrete, false)
+
+    # LIVED-IN CABIN: Angled Field Swivel Chair & Industrial Floor Mat under Desk
+    var mat_rubber: StandardMaterial3D = StandardMaterial3D.new()
+    mat_rubber.albedo_color = Color(0.11, 0.13, 0.15)
+    mat_rubber.roughness = 0.92
+    _add_box(self, Vector3(0.0, 0.03, -7.2), Vector3(3.4, 0.02, 2.2), mat_rubber, false)
+    var chair_root: Node3D = Node3D.new()
+    chair_root.position = Vector3(-0.75, 0.02, -7.15)
+    chair_root.rotation_degrees.y = 28.0
+    add_child(chair_root)
+    _add_box(chair_root, Vector3(0, 0.46, 0), Vector3(0.56, 0.08, 0.54), mat_rubber, true)
+    _add_box(chair_root, Vector3(0, 0.78, 0.24), Vector3(0.54, 0.58, 0.08), mat_rubber, false)
+    _add_box(chair_root, Vector3(0, 0.23, 0), Vector3(0.08, 0.44, 0.08), mat_steel, false)
+    _add_box(chair_root, Vector3(0, 0.04, 0), Vector3(0.58, 0.06, 0.08), mat_steel, false)
+    _add_box(chair_root, Vector3(0, 0.04, 0), Vector3(0.08, 0.06, 0.58), mat_steel, false)
 
     # Heavy structural corner posts
     for bx in [-4.28, 4.28]:
@@ -607,9 +707,50 @@ func _build_outpost_zero_world() -> void:
     beam_mi.position = Vector3(0, 12.0, 0)
     _ravine_flare_root.add_child(beam_mi)
 
-    # Crystalline fissure outcrop at base of flare (tappable!)
-    var flare_base: MeshInstance3D = _add_box(_ravine_flare_root, Vector3(0, 0.65, 0), Vector3(1.5, 1.3, 1.5), piezo_mat, true, "ravine_flare")
-    flare_base.rotation_degrees = Vector3(8, 34, -6)
+    # SCULPTED Volcanic Basalt Crater + 7 Angled Piezolite Crystal Spires (replaces tilted cube!)
+    var fissure_sb: StaticBody3D = StaticBody3D.new()
+    fissure_sb.set_meta("eoe_interact_id", "ravine_flare")
+    var fissure_cs: CollisionShape3D = CollisionShape3D.new()
+    var fissure_shape: CylinderShape3D = CylinderShape3D.new()
+    fissure_shape.radius = 1.65
+    fissure_shape.height = 2.4
+    fissure_cs.shape = fissure_shape
+    fissure_cs.position = Vector3(0, 1.1, 0)
+    fissure_sb.add_child(fissure_cs)
+    _ravine_flare_root.add_child(fissure_sb)
+
+    var spire_specs: Array = [
+        {"p": Vector3(0.0, 1.15, 0.0), "s": Vector3(0.65, 2.35, 0.65), "r": Vector3(5, 12, -4)},
+        {"p": Vector3(-0.62, 0.82, 0.35), "s": Vector3(0.45, 1.65, 0.45), "r": Vector3(18, 42, 24)},
+        {"p": Vector3(0.68, 0.78, -0.28), "s": Vector3(0.42, 1.55, 0.42), "r": Vector3(-20, -35, -22)},
+        {"p": Vector3(0.24, 0.72, 0.62), "s": Vector3(0.38, 1.40, 0.38), "r": Vector3(26, 15, -14)},
+        {"p": Vector3(-0.35, 0.68, -0.58), "s": Vector3(0.40, 1.35, 0.40), "r": Vector3(-24, 65, 18)},
+        {"p": Vector3(0.85, 0.52, 0.48), "s": Vector3(0.32, 1.05, 0.32), "r": Vector3(32, -20, -28)},
+        {"p": Vector3(-0.88, 0.48, -0.18), "s": Vector3(0.34, 1.00, 0.34), "r": Vector3(-12, 80, 34)}
+    ]
+    for sp_item in spire_specs:
+        var sp_d: Dictionary = sp_item
+        var smi: MeshInstance3D = MeshInstance3D.new()
+        var sp_prism: PrismMesh = PrismMesh.new()
+        sp_prism.size = sp_d["s"]
+        smi.mesh = sp_prism
+        smi.position = sp_d["p"]
+        smi.rotation_degrees = sp_d["r"]
+        smi.material_override = piezo_mat
+        _ravine_flare_root.add_child(smi)
+
+    # Ring of dark jagged volcanic basalt boulders around the fissure base
+    for bi in range(6):
+        var bang: float = (float(bi) / 6.0) * TAU
+        var rmi: MeshInstance3D = MeshInstance3D.new()
+        var rsm: SphereMesh = SphereMesh.new()
+        rsm.radial_segments = 6; rsm.rings = 3; rsm.radius = 0.68; rsm.height = 0.92
+        rmi.mesh = rsm
+        rmi.material_override = mat_boulder
+        rmi.position = Vector3(cos(bang) * 1.15, 0.22, sin(bang) * 1.15)
+        rmi.scale = Vector3(1.15, 0.72, 0.95)
+        rmi.rotation_degrees = Vector3(10.0, rad_to_deg(bang), -8.0)
+        _ravine_flare_root.add_child(rmi)
 
     _ravine_flare_light = OmniLight3D.new()
     _ravine_flare_light.position = Vector3(0, 3.2, 0)
@@ -673,6 +814,17 @@ func _build_player() -> void:
     _camera.near = 0.05
     _camera.far = 260.0
     _cam_pivot.add_child(_camera)
+
+    # Tactical Flashlight mounted on camera (toggleable from HUD!)
+    _flashlight = SpotLight3D.new()
+    _flashlight.position = Vector3(0.16, -0.14, -0.10)
+    _flashlight.light_color = Color(1.0, 0.95, 0.86)
+    _flashlight.light_energy = 4.2
+    _flashlight.spot_range = 24.0
+    _flashlight.spot_angle = 36.0
+    _flashlight.spot_attenuation = 1.15
+    _flashlight.visible = false
+    _camera.add_child(_flashlight)
 
     add_child(_player)
 
@@ -765,6 +917,27 @@ func _build_touch_hud() -> void:
     _interact_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
     _interact_btn.pressed.connect(_on_interact_pressed)
     canvas.add_child(_interact_btn)
+
+    # Tactical Flashlight Toggle Button
+    _flashlight_btn = Button.new()
+    _flashlight_btn.text = "LIGHT: OFF"
+    _flashlight_btn.anchor_left = 1.0; _flashlight_btn.anchor_right = 1.0
+    _flashlight_btn.anchor_top = 1.0; _flashlight_btn.anchor_bottom = 1.0
+    _flashlight_btn.offset_left = -200
+    _flashlight_btn.offset_top = -204
+    _flashlight_btn.offset_right = -36
+    _flashlight_btn.offset_bottom = -142
+    _flashlight_btn.add_theme_font_size_override("font_size", 18)
+    _flashlight_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
+    _flashlight_btn.pressed.connect(func():
+        _flashlight_on = not _flashlight_on
+        if _flashlight != null:
+            _flashlight.visible = _flashlight_on
+        _flashlight_btn.text = "LIGHT: ON" if _flashlight_on else "LIGHT: OFF"
+        AudioDirector.play_sfx("res://assets/audio/sfx_flashlight_click.wav")
+        GameState.trigger_haptic(18)
+    )
+    canvas.add_child(_flashlight_btn)
 
     # Bottom-Center Auto-Dismiss / Tap-to-Dismiss Narrative Banner
     _dialog_panel = PanelContainer.new()
@@ -1032,6 +1205,14 @@ func _trigger_interaction(id: String) -> void:
             GameState.set_objective("Inspect the Piezolite cluster and triangulate the signal on the Seismic Console.")
             _objective_lbl.text = "OBJECTIVE: " + GameState.current_objective
             _show_narrative("AUDIO PLAYBACK: '...Aria Sen logging arrival at Outpost Zero...' — Wait. That's YOUR voice. Timestamped 14 days ago.", 8.0)
+        "mystery_corkboard":
+            GameState.unlock_journal(
+                "anom_corkboard_map",
+                "Outpost Zero Survey Corkboard",
+                "Pinned topographic maps of Pine Ridge Fault connected by red string to a handwritten warning: 'TAPE #04 LOG: ARIA'S VOICE 14 DAYS EARLY?! DO NOT DESCEND ALONE.'",
+                false
+            )
+            _show_narrative("MYSTERY CORKBOARD: Someone mapped the exact 2.4 km fault line beneath Outpost Zero—and pinned a note about YOUR voice recording.", 8.0)
         "coffee_mug":
             GameState.unlock_journal(
                 "anom_warm_coffee",

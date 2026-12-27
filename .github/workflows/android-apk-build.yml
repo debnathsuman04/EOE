@@ -63,11 +63,11 @@ jobs:
 
       - name: Export Signed Android APK
         run: |
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.4.0.apk
-          ls -lh build/echoes-of-earth-v0.4.0.apk
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.5.0.apk
+          ls -lh build/echoes-of-earth-v0.5.0.apk
 
       - name: Upload Installable Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: echoes-of-earth-v0.4.0-apk
-          path: build/echoes-of-earth-v0.4.0.apk
+          name: echoes-of-earth-v0.5.0-apk
+          path: build/echoes-of-earth-v0.5.0.apk
