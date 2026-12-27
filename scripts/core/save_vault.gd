@@ -3,7 +3,7 @@ extends Node
 const PRIMARY_PATH := "user://eoe_slot1.dat"
 const BACKUP_PATH := "user://eoe_slot1.bak"
 const TEMP_PATH := "user://eoe_slot1.tmp"
-const INTEGRITY_SALT := "SuPraStudio::EOE::v0.2.0::OfflineFirst"
+const INTEGRITY_SALT := "SuPraStudio::EOE::v0.2.1::OfflineFirst"
 
 func _ready() -> void:
     load_progress()
@@ -34,7 +34,6 @@ func save_progress() -> bool:
         "payload": json_str
     })
 
-    # Atomic write with backup rotation to prevent mid-write save corruption
     var f := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
     if f == null:
         return false
@@ -48,9 +47,6 @@ func save_progress() -> bool:
         dir.copy(PRIMARY_PATH, BACKUP_PATH)
     dir.rename(TEMP_PATH, PRIMARY_PATH)
     return true
-
-func has_save() -> bool:
-    return FileAccess.file_exists(PRIMARY_PATH) or FileAccess.file_exists(BACKUP_PATH)
 
 func load_progress() -> bool:
     if _try_load_file(PRIMARY_PATH):
@@ -79,7 +75,7 @@ func _try_load_file(path: String) -> bool:
     GameState.camera_sensitivity = float(data.get("camera_sensitivity", 0.28))
     GameState.one_handed_mode = bool(data.get("one_handed_mode", false))
     GameState.haptics_enabled = bool(data.get("haptics_enabled", true))
-    GameState.graphics_preset = str(data.get("graphics_preset", "High"))
+    GameState.graphics_preset = str(data.get("graphics_preset", "Medium"))
     GameState.journal_entries = data.get("journal_entries", {})
     GameState.completed_levels = data.get("completed_levels", [])
 

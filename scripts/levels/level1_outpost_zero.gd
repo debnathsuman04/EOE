@@ -1,13 +1,11 @@
 extends Node3D
 
-# Player & Camera
 var _player: CharacterBody3D
 var _cam_pivot: Node3D
 var _camera: Camera3D
 var _yaw: float = 0.0
-var _pitch: float = -6.0
+var _pitch: float = -4.0
 
-# Touchscreen State (100% Native Android Touch)
 var _move_touch_id: int = -1
 var _look_touch_id: int = -1
 var _move_origin: Vector2 = Vector2.ZERO
@@ -15,86 +13,99 @@ var _move_vec: Vector2 = Vector2.ZERO
 var _active_touches: Dictionary = {}
 var _prev_pinch_dist: float = 0.0
 
-# Interactive Targets: Dictionary { "node": Node3D, "id": String, "label": String }
 var _interactables: Array = []
 var _focused_item: Dictionary = {}
-var _recorder_inspected: bool = false
-var _piezolite_inspected: bool = false
 var _puzzle_solved: bool = false
 
-# HUD & Puzzle UI
 var _hud: CanvasLayer
+var _hud_root: Control
 var _objective_lbl: Label
+var _fps_lbl: Label
 var _interact_btn: Button
 var _dialog_panel: PanelContainer
 var _dialog_lbl: Label
 var _joy_ring: ColorRect
 var _joy_knob: ColorRect
+var _puzzle_backdrop: ColorRect
 var _puzzle_panel: PanelContainer
-var _radar_canvas: Control
 var _station_sliders: Array = []
 var _puzzle_status_lbl: Label
 
-# Real Seismology Constants: d = delta_t * (vp * vs) / (vp - vs)
-# vp = 6.0 km/s, vs = 3.5 km/s => factor = 8.4 km/s
-const VP_KM_S := 6.0
-const VS_KM_S := 3.5
 const STATION_DATA := [
-    {"name": "Station Alpha (North Ridge)", "dt": 2.5, "true_km": 21.0, "pos": Vector2(0.32, 0.30)},
-    {"name": "Station Beta (East Gorge)",   "dt": 3.5, "true_km": 29.4, "pos": Vector2(0.72, 0.38)},
-    {"name": "Station Gamma (South Basin)", "dt": 2.0, "true_km": 16.8, "pos": Vector2(0.48, 0.74)}
+    {"name": "Station Alpha (North Ridge)", "dt": 2.5, "true_km": 21.0},
+    {"name": "Station Beta (East Gorge)",   "dt": 3.5, "true_km": 29.4},
+    {"name": "Station Gamma (South Basin)", "dt": 2.0, "true_km": 16.8}
 ]
 
 func _ready() -> void:
     GameState.current_chapter = 1
     GameState.current_level = 1
     GameState.set_curiosity_phase("Discover")
-    GameState.apply_graphics_preset(GameState.graphics_preset)
     AudioDirector.set_mood("Exploration")
 
+    # Build HUD first so controls and narrative are guaranteed visible immediately
+    _build_hud()
     _build_lighting_and_atmosphere()
     _build_outpost_zero_world()
     _build_player()
-    _build_hud()
-    _show_narrative("06:14 AM — OUTPOST ZERO. The seismic station stopped transmitting 4 hours ago. Yet the cabin light is still on, and the coffee on the desk is warm. Explore the outpost.")
+    _show_narrative("06:14 AM — OUTPOST ZERO. Drag LEFT side to walk, RIGHT side to look around. Walk into the lit cabin ahead to investigate.")
+
+func _make_hud_panel_style(border_col: Color = Color(0.24, 0.78, 0.88, 0.85)) -> StyleBoxFlat:
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = Color(0.05, 0.08, 0.11, 0.94)
+    sb.border_color = border_col
+    sb.border_width_left = 2
+    sb.border_width_right = 2
+    sb.border_width_top = 2
+    sb.border_width_bottom = 2
+    sb.corner_radius_top_left = 10
+    sb.corner_radius_top_right = 10
+    sb.corner_radius_bottom_left = 10
+    sb.corner_radius_bottom_right = 10
+    return sb
 
 func _build_lighting_and_atmosphere() -> void:
     var env := Environment.new()
     var sky := Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.11, 0.17, 0.26)
-    sky_mat.sky_horizon_color = Color(0.55, 0.44, 0.38)
-    sky_mat.ground_bottom_color = Color(0.06, 0.08, 0.09)
-    sky_mat.ground_horizon_color = Color(0.24, 0.26, 0.28)
+    sky_mat.sky_top_color = Color(0.12, 0.19, 0.30)
+    sky_mat.sky_horizon_color = Color(0.62, 0.48, 0.40)
+    sky_mat.ground_bottom_color = Color(0.07, 0.09, 0.11)
+    sky_mat.ground_horizon_color = Color(0.26, 0.30, 0.33)
     sky.sky_material = sky_mat
     env.sky = sky
     env.background_mode = Environment.BG_SKY
-    env.tonemap_mode = Environment.TONE_MAPPER_ACES
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    env.ambient_light_energy = 0.65
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.tonemap_exposure = 1.05
     env.fog_enabled = true
-    env.fog_light_color = Color(0.38, 0.44, 0.48)
-    env.fog_density = 0.022
-    env.glow_enabled = true
-    env.glow_intensity = 0.55
-    env.glow_bloom = 0.18
+    env.fog_light_color = Color(0.42, 0.48, 0.52)
+    env.fog_density = 0.018
 
     var world_env := WorldEnvironment.new()
     world_env.environment = env
     add_child(world_env)
 
-    # Dawn directional sunlight
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-24, -38, 0)
-    sun.light_color = Color(1.0, 0.86, 0.72)
+    sun.rotation_degrees = Vector3(-26, -38, 0)
+    sun.light_color = Color(1.0, 0.88, 0.74)
     sun.light_energy = 1.65
     sun.shadow_enabled = true
     add_child(sun)
 
-func _make_pbr_mat(albedo_path: String, normal_path: String, roughness: float, metallic: float, uv_scale: Vector3 = Vector3.ONE) -> StandardMaterial3D:
+func _make_pbr_mat(albedo_path: String, normal_path: String, fallback_col: Color, roughness: float, metallic: float, uv_scale: Vector3 = Vector3.ONE) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
-    m.albedo_texture = load(albedo_path)
-    m.normal_enabled = true
-    m.normal_texture = load(normal_path)
+    m.albedo_color = Color(1, 1, 1)
+    var alb := load(albedo_path)
+    if alb is Texture2D:
+        m.albedo_texture = alb
+    else:
+        m.albedo_color = fallback_col
+    var nrm := load(normal_path)
+    if nrm is Texture2D:
+        m.normal_enabled = true
+        m.normal_texture = nrm
     m.roughness = roughness
     m.metallic = metallic
     m.uv1_scale = uv_scale
@@ -119,76 +130,90 @@ func _add_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, with_c
     return mi
 
 func _build_outpost_zero_world() -> void:
-    var mat_ground := _make_pbr_mat("res://assets/textures/ground_slate_albedo.png", "res://assets/textures/ground_slate_normal.png", 0.88, 0.05, Vector3(16, 16, 1))
-    var mat_wood := _make_pbr_mat("res://assets/textures/wood_cabin_albedo.png", "res://assets/textures/wood_cabin_normal.png", 0.78, 0.04, Vector3(2, 2, 1))
-    var mat_steel := _make_pbr_mat("res://assets/textures/steel_panel_albedo.png", "res://assets/textures/steel_panel_normal.png", 0.36, 0.75, Vector3(2, 2, 1))
+    var mat_ground := _make_pbr_mat("res://assets/textures/ground_slate_albedo.png", "res://assets/textures/ground_slate_normal.png", Color(0.24, 0.27, 0.25), 0.88, 0.05, Vector3(16, 16, 1))
+    var mat_wood := _make_pbr_mat("res://assets/textures/wood_cabin_albedo.png", "res://assets/textures/wood_cabin_normal.png", Color(0.38, 0.28, 0.20), 0.78, 0.04, Vector3(2, 2, 1))
+    var mat_steel := _make_pbr_mat("res://assets/textures/steel_panel_albedo.png", "res://assets/textures/steel_panel_normal.png", Color(0.42, 0.46, 0.50), 0.36, 0.75, Vector3(2, 2, 1))
 
     # Ridge Ground
-    _add_box(self, Vector3(0, -0.5, 0), Vector3(60, 1.0, 60), mat_ground)
+    _add_box(self, Vector3(0, -0.5, 0), Vector3(70, 1.0, 70), mat_ground)
 
     # Outpost Zero Cabin Platform & Open-Front Research Shelter
     _add_box(self, Vector3(0, 0.1, -6.5), Vector3(9.0, 0.2, 7.0), mat_steel)
-    _add_box(self, Vector3(0, 2.2, -9.9), Vector3(9.0, 4.2, 0.3), mat_wood)   # Back wall
-    _add_box(self, Vector3(-4.35, 2.2, -6.5), Vector3(0.3, 4.2, 7.0), mat_wood) # Left wall
-    _add_box(self, Vector3(4.35, 2.2, -6.5), Vector3(0.3, 4.2, 7.0), mat_wood)  # Right wall
-    _add_box(self, Vector3(0, 4.35, -6.5), Vector3(9.6, 0.28, 7.6), mat_steel)  # Roof
+    _add_box(self, Vector3(0, 2.2, -9.9), Vector3(9.0, 4.2, 0.3), mat_wood)
+    _add_box(self, Vector3(-4.35, 2.2, -6.5), Vector3(0.3, 4.2, 7.0), mat_wood)
+    _add_box(self, Vector3(4.35, 2.2, -6.5), Vector3(0.3, 4.2, 7.0), mat_wood)
+    _add_box(self, Vector3(0, 4.35, -6.5), Vector3(9.6, 0.28, 7.6), mat_steel)
+
+    # Exterior Seismic Antenna Tower + Red Beacon
+    _add_box(self, Vector3(-6.2, 4.5, -8.5), Vector3(0.28, 9.0, 0.28), mat_steel)
+    var beacon_mat := StandardMaterial3D.new()
+    beacon_mat.albedo_color = Color(1.0, 0.22, 0.15)
+    beacon_mat.emission_enabled = true
+    beacon_mat.emission = Color(1.0, 0.22, 0.15)
+    beacon_mat.emission_energy_multiplier = 3.0
+    _add_box(self, Vector3(-6.2, 9.1, -8.5), Vector3(0.35, 0.35, 0.35), beacon_mat, false)
 
     # Warm Tungsten Desk Lamp inside the cabin
     var lamp := OmniLight3D.new()
     lamp.position = Vector3(0.0, 3.4, -7.2)
-    lamp.light_color = Color(1.0, 0.82, 0.56)
-    lamp.light_energy = 2.8
-    lamp.omni_range = 11.0
+    lamp.light_color = Color(1.0, 0.84, 0.60)
+    lamp.light_energy = 3.0
+    lamp.omni_range = 12.0
     add_child(lamp)
 
     # Field Desk
     _add_box(self, Vector3(0, 0.65, -8.3), Vector3(4.6, 0.9, 1.4), mat_wood)
 
-    # 1. Interactive Object: Seismic Triangulation Console (Center Desk)
+    # 1. Interactive Object: Seismic Triangulation Console
     var console := _add_box(self, Vector3(0, 1.38, -8.3), Vector3(1.4, 0.55, 0.7), mat_steel)
     var screen_mat := StandardMaterial3D.new()
     screen_mat.albedo_color = Color(0.06, 0.25, 0.30)
     screen_mat.emission_enabled = true
     screen_mat.emission = Color(0.14, 0.88, 0.96)
-    screen_mat.emission_energy_multiplier = 1.6
+    screen_mat.emission_energy_multiplier = 1.8
     _add_box(console, Vector3(0, 0.05, 0.36), Vector3(1.15, 0.38, 0.04), screen_mat, false)
     _interactables.append({"node": console, "id": "seismic_console", "label": "USE SEISMIC CONSOLE"})
 
-    # 2. Interactive Object: Field Audio Recorder (Left Desk)
+    # 2. Interactive Object: Field Audio Recorder
     var recorder := _add_box(self, Vector3(-1.6, 1.18, -8.1), Vector3(0.42, 0.16, 0.28), mat_steel)
     var led_mat := StandardMaterial3D.new()
-    led_mat.albedo_color = Color(0.9, 0.2, 0.15)
+    led_mat.albedo_color = Color(0.95, 0.22, 0.15)
     led_mat.emission_enabled = true
     led_mat.emission = Color(1.0, 0.25, 0.15)
-    led_mat.emission_energy_multiplier = 2.4
+    led_mat.emission_energy_multiplier = 2.6
     _add_box(recorder, Vector3(0.12, 0.09, 0.0), Vector3(0.06, 0.04, 0.06), led_mat, false)
     _interactables.append({"node": recorder, "id": "field_recorder", "label": "PLAY FIELD RECORDER"})
 
-    # 3. Interactive Object: Glowing Piezolite Mineral Specimen (Right Pedestal)
+    # 3. Interactive Object: Glowing Piezolite Mineral Specimen
     var pedestal := _add_box(self, Vector3(2.8, 0.65, -6.2), Vector3(0.8, 1.1, 0.8), mat_steel)
     var piezo_mesh := MeshInstance3D.new()
     var prism := PrismMesh.new()
     prism.size = Vector3(0.55, 0.85, 0.55)
     piezo_mesh.mesh = prism
     piezo_mesh.position = Vector3(0, 0.95, 0)
-    var piezo_shader_mat := ShaderMaterial.new()
-    piezo_shader_mat.shader = load("res://assets/shaders/piezolite_resonance.gdshader")
-    piezo_shader_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/piezolite_albedo.png"))
-    piezo_shader_mat.set_shader_parameter("normal_tex", load("res://assets/textures/piezolite_normal.png"))
-    piezo_mesh.material_override = piezo_shader_mat
+
+    var piezo_shader := load("res://assets/shaders/piezolite_resonance.gdshader")
+    if piezo_shader is Shader:
+        var piezo_shader_mat := ShaderMaterial.new()
+        piezo_shader_mat.shader = piezo_shader
+        piezo_shader_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/piezolite_albedo.png"))
+        piezo_shader_mat.set_shader_parameter("normal_tex", load("res://assets/textures/piezolite_normal.png"))
+        piezo_mesh.material_override = piezo_shader_mat
+    else:
+        piezo_mesh.material_override = screen_mat
     pedestal.add_child(piezo_mesh)
 
     var piezo_light := OmniLight3D.new()
     piezo_light.position = Vector3(0, 1.0, 0)
     piezo_light.light_color = Color(0.16, 0.88, 0.96)
-    piezo_light.light_energy = 1.9
-    piezo_light.omni_range = 6.5
+    piezo_light.light_energy = 2.1
+    piezo_light.omni_range = 7.0
     pedestal.add_child(piezo_light)
     _interactables.append({"node": pedestal, "id": "piezolite_specimen", "label": "SCAN PIEZOLITE SPECIMEN"})
 
-    # Pine Trees & Slate Boulders framing the misty ridge
+    # Pine Trees framing the misty dawn ridge
     var pine_mat := StandardMaterial3D.new()
-    pine_mat.albedo_color = Color(0.10, 0.21, 0.14)
+    pine_mat.albedo_color = Color(0.10, 0.22, 0.14)
     pine_mat.roughness = 0.92
     var tree_positions := [
         Vector3(-9, 0, -4), Vector3(-12, 0, -10), Vector3(-7, 0, -14),
@@ -209,7 +234,7 @@ func _build_outpost_zero_world() -> void:
 
 func _build_player() -> void:
     _player = CharacterBody3D.new()
-    _player.position = Vector3(0, 1.1, 2.2)
+    _player.position = Vector3(0, 1.1, 2.0)
     var col := CollisionShape3D.new()
     var cap := CapsuleShape3D.new()
     cap.radius = 0.38
@@ -231,110 +256,152 @@ func _build_hud() -> void:
     _hud = CanvasLayer.new()
     add_child(_hud)
 
+    # Full-screen Control root guarantees anchors work reliably on every Android aspect ratio
+    _hud_root = Control.new()
+    _hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+    _hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _hud.add_child(_hud_root)
+
     # Top-Left Objective Bar
     var obj_panel := PanelContainer.new()
     obj_panel.position = Vector2(28, 24)
-    obj_panel.custom_minimum_size = Vector2(680, 64)
-    _hud.add_child(obj_panel)
+    obj_panel.custom_minimum_size = Vector2(720, 62)
+    obj_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
+    _hud_root.add_child(obj_panel)
+
+    var obj_margin := MarginContainer.new()
+    obj_margin.add_theme_constant_override("margin_left", 16)
+    obj_margin.add_theme_constant_override("margin_right", 16)
+    obj_panel.add_child(obj_margin)
 
     _objective_lbl = Label.new()
-    _objective_lbl.text = "  OBJECTIVE: " + GameState.current_objective
+    _objective_lbl.text = "OBJECTIVE: " + GameState.current_objective
     _objective_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    _objective_lbl.add_theme_font_size_override("font_size", 20)
+    _objective_lbl.add_theme_font_size_override("font_size", 19)
     _objective_lbl.add_theme_color_override("font_color", Color(0.86, 0.96, 1.0))
-    obj_panel.add_child(_objective_lbl)
+    obj_margin.add_child(_objective_lbl)
 
-    # Top-Right Menu Button
+    # Top-Right FPS + Menu Button
+    _fps_lbl = Label.new()
+    _fps_lbl.text = "FPS: --"
+    _fps_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    _fps_lbl.offset_left = -310
+    _fps_lbl.offset_right = -182
+    _fps_lbl.offset_top = 36
+    _fps_lbl.offset_bottom = 74
+    _fps_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    _fps_lbl.add_theme_font_size_override("font_size", 18)
+    _fps_lbl.add_theme_color_override("font_color", Color(0.45, 0.92, 0.72))
+    _hud_root.add_child(_fps_lbl)
+
     var menu_btn := Button.new()
     menu_btn.text = "MENU"
     menu_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-    menu_btn.offset_left = -168
+    menu_btn.offset_left = -164
     menu_btn.offset_right = -28
     menu_btn.offset_top = 24
-    menu_btn.offset_bottom = 88
+    menu_btn.offset_bottom = 86
     menu_btn.add_theme_font_size_override("font_size", 20)
+    menu_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
     menu_btn.pressed.connect(func():
         SaveVault.save_progress()
         get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
     )
-    _hud.add_child(menu_btn)
+    _hud_root.add_child(menu_btn)
 
-    # Center Subtle Reticle
+    # Center Reticle
     var reticle := ColorRect.new()
-    reticle.color = Color(0.85, 0.96, 1.0, 0.75)
-    reticle.size = Vector2(8, 8)
+    reticle.color = Color(0.85, 0.96, 1.0, 0.8)
+    reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
     reticle.set_anchors_preset(Control.PRESET_CENTER)
-    reticle.offset_left = -4; reticle.offset_right = 4; reticle.offset_top = -4; reticle.offset_bottom = 4
-    _hud.add_child(reticle)
+    reticle.offset_left = -4
+    reticle.offset_right = 4
+    reticle.offset_top = -4
+    reticle.offset_bottom = 4
+    _hud_root.add_child(reticle)
 
-    # Virtual Joystick Visual Indicator (Bottom-Left)
+    # Virtual Joystick Visual (Bottom-Left)
     _joy_ring = ColorRect.new()
-    _joy_ring.color = Color(1, 1, 1, 0.14)
-    _joy_ring.size = Vector2(180, 180)
+    _joy_ring.color = Color(0.25, 0.75, 0.85, 0.18)
+    _joy_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _joy_ring.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
     _joy_ring.offset_left = 64
     _joy_ring.offset_top = -244
     _joy_ring.offset_right = 244
     _joy_ring.offset_bottom = -64
-    _hud.add_child(_joy_ring)
+    _hud_root.add_child(_joy_ring)
 
     _joy_knob = ColorRect.new()
-    _joy_knob.color = Color(0.32, 0.88, 0.95, 0.65)
+    _joy_knob.color = Color(0.32, 0.90, 0.98, 0.75)
+    _joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _joy_knob.size = Vector2(64, 64)
     _joy_knob.position = Vector2(58, 58)
     _joy_ring.add_child(_joy_knob)
 
-    # Contextual Action Button (Bottom-Right — Large Ergonomic Touch Target)
+    # Contextual Action Button (Bottom-Right)
     _interact_btn = Button.new()
     _interact_btn.visible = false
     _interact_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-    _interact_btn.offset_left = -360
+    _interact_btn.offset_left = -380
     _interact_btn.offset_right = -44
-    _interact_btn.offset_top = -148
-    _interact_btn.offset_bottom = -56
+    _interact_btn.offset_top = -152
+    _interact_btn.offset_bottom = -58
     _interact_btn.add_theme_font_size_override("font_size", 22)
-    _interact_btn.modulate = Color(0.32, 0.94, 1.0)
+    _interact_btn.add_theme_stylebox_override("normal", _make_hud_panel_style(Color(0.32, 0.96, 1.0, 1.0)))
     _interact_btn.pressed.connect(_on_interact_pressed)
-    _hud.add_child(_interact_btn)
+    _hud_root.add_child(_interact_btn)
 
-    # Narrative / Clue Toast (Bottom-Center)
+    # Narrative / Clue Banner (Bottom-Center)
     _dialog_panel = PanelContainer.new()
     _dialog_panel.visible = false
     _dialog_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
     _dialog_panel.offset_left = -460
     _dialog_panel.offset_right = 460
-    _dialog_panel.offset_top = -240
-    _dialog_panel.offset_bottom = -130
-    _hud.add_child(_dialog_panel)
+    _dialog_panel.offset_top = -220
+    _dialog_panel.offset_bottom = -110
+    _dialog_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
+    _hud_root.add_child(_dialog_panel)
+
+    var dmargin := MarginContainer.new()
+    dmargin.add_theme_constant_override("margin_left", 20)
+    dmargin.add_theme_constant_override("margin_right", 20)
+    _dialog_panel.add_child(dmargin)
 
     _dialog_lbl = Label.new()
     _dialog_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     _dialog_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _dialog_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    _dialog_lbl.add_theme_font_size_override("font_size", 21)
-    _dialog_panel.add_child(_dialog_lbl)
+    _dialog_lbl.add_theme_font_size_override("font_size", 20)
+    dmargin.add_child(_dialog_lbl)
 
     _build_seismic_puzzle_ui()
 
 func _build_seismic_puzzle_ui() -> void:
+    _puzzle_backdrop = ColorRect.new()
+    _puzzle_backdrop.color = Color(0.01, 0.02, 0.03, 0.88)
+    _puzzle_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+    _puzzle_backdrop.visible = false
+    _hud_root.add_child(_puzzle_backdrop)
+
     _puzzle_panel = PanelContainer.new()
     _puzzle_panel.visible = false
     _puzzle_panel.set_anchors_preset(Control.PRESET_CENTER)
     _puzzle_panel.offset_left = -580
     _puzzle_panel.offset_right = 580
-    _puzzle_panel.offset_top = -360
-    _puzzle_panel.offset_bottom = 360
-    _hud.add_child(_puzzle_panel)
+    _puzzle_panel.offset_top = -340
+    _puzzle_panel.offset_bottom = 340
+    _puzzle_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
+    _hud_root.add_child(_puzzle_panel)
 
     var margin := MarginContainer.new()
-    margin.add_theme_constant_override("margin_left", 28)
-    margin.add_theme_constant_override("margin_right", 28)
-    margin.add_theme_constant_override("margin_top", 22)
-    margin.add_theme_constant_override("margin_bottom", 22)
+    margin.add_theme_constant_override("margin_left", 32)
+    margin.add_theme_constant_override("margin_right", 32)
+    margin.add_theme_constant_override("margin_top", 24)
+    margin.add_theme_constant_override("margin_bottom", 24)
     _puzzle_panel.add_child(margin)
 
     var root_box := VBoxContainer.new()
-    root_box.add_theme_constant_override("separation", 12)
+    root_box.add_theme_constant_override("separation", 16)
     margin.add_child(root_box)
 
     var hdr := Label.new()
@@ -369,7 +436,7 @@ func _build_seismic_puzzle_ui() -> void:
         slider.step = 0.2
         slider.value = 10.0
         slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        slider.custom_minimum_size = Vector2(0, 50)
+        slider.custom_minimum_size = Vector2(0, 52)
         slider.value_changed.connect(func(v):
             lbl.text = "%s  (Δt = %.1fs)  ->  %.1f km" % [st["name"], st["dt"], v]
             _check_seismic_solution()
@@ -385,9 +452,13 @@ func _build_seismic_puzzle_ui() -> void:
 
     var close_btn := Button.new()
     close_btn.text = "CLOSE CONSOLE"
-    close_btn.custom_minimum_size = Vector2(0, 62)
+    close_btn.custom_minimum_size = Vector2(0, 64)
     close_btn.add_theme_font_size_override("font_size", 21)
-    close_btn.pressed.connect(func(): _puzzle_panel.visible = false)
+    close_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
+    close_btn.pressed.connect(func():
+        _puzzle_backdrop.visible = false
+        _puzzle_panel.visible = false
+    )
     root_box.add_child(close_btn)
 
 func _check_seismic_solution() -> void:
@@ -412,8 +483,8 @@ func _check_seismic_solution() -> void:
             true
         )
         GameState.mark_level_complete(1)
-        GameState.set_objective("LEVEL 1 COMPLETE — Epicenter locked! Open the Field Journal or continue exploring Outpost Zero.")
-        _objective_lbl.text = "  OBJECTIVE: " + GameState.current_objective
+        GameState.set_objective("LEVEL 1 COMPLETE — Open MENU -> Field Journal to read your discoveries.")
+        _objective_lbl.text = "OBJECTIVE: " + GameState.current_objective
         _show_narrative("REVELATION: The epicenter isn't an earthquake—it's a rhythmic harmonic signal pulsing from an uncharted ravine below. Chapter I, Level 1 Complete!")
     else:
         _puzzle_status_lbl.text = "Stations calibrated: %d / 3  (Tip: Multiply Δt by 8.4)" % matched
@@ -428,10 +499,8 @@ func _on_interact_pressed() -> void:
     GameState.trigger_haptic(30)
     AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
 
-    var id: String = _focused_item["id"]
-    match id:
+    match _focused_item["id"]:
         "field_recorder":
-            _recorder_inspected = true
             AudioDirector.set_mood("Tension")
             GameState.set_curiosity_phase("Investigate")
             GameState.unlock_journal(
@@ -441,10 +510,9 @@ func _on_interact_pressed() -> void:
                 false
             )
             GameState.set_objective("Scan the glowing Piezolite rock specimen and triangulate the signal on the Seismic Console.")
-            _objective_lbl.text = "  OBJECTIVE: " + GameState.current_objective
+            _objective_lbl.text = "OBJECTIVE: " + GameState.current_objective
             _show_narrative("AUDIO PLAYBACK: '...Aria Sen logging arrival at Outpost Zero...' — Wait. That's YOUR voice. Timestamped 14 days ago.")
         "piezolite_specimen":
-            _piezolite_inspected = true
             AudioDirector.play_sfx("res://assets/audio/sfx_piezolite_pulse.wav")
             GameState.unlock_journal(
                 "anom_piezolite_vein",
@@ -455,6 +523,7 @@ func _on_interact_pressed() -> void:
             _show_narrative("PIEZOLITE SPECIMEN: The dark crystal hums softly under your palm, pulsing in exact rhythm with the station's seismograph.")
         "seismic_console":
             _dialog_panel.visible = false
+            _puzzle_backdrop.visible = true
             _puzzle_panel.visible = true
 
 func _input(event: InputEvent) -> void:
@@ -485,7 +554,6 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventScreenDrag:
         _active_touches[event.index] = event.position
 
-        # Two-finger pinch-to-zoom when not moving
         if _active_touches.size() == 2 and _move_touch_id == -1:
             var keys := _active_touches.keys()
             var dist: float = _active_touches[keys[0]].distance_to(_active_touches[keys[1]])
@@ -504,6 +572,8 @@ func _input(event: InputEvent) -> void:
             _pitch = clamp(_pitch - event.relative.y * GameState.camera_sensitivity, -65.0, 70.0)
 
 func _physics_process(delta: float) -> void:
+    if _fps_lbl != null:
+        _fps_lbl.text = "FPS: %d" % Engine.get_frames_per_second()
     if _player == null:
         return
 
@@ -518,16 +588,15 @@ func _physics_process(delta: float) -> void:
         _player.velocity.y -= 9.8 * delta
     _player.move_and_slide()
 
-    # Check proximity & look alignment to interactive objects
     _focused_item = {}
-    var best_dist := 3.6
+    var best_dist := 4.2
     var cam_pos := _camera.global_position
     var cam_fwd := -_camera.global_transform.basis.z
     for item in _interactables:
         var node: Node3D = item["node"]
         var to_item := node.global_position - cam_pos
         var d := to_item.length()
-        if d < best_dist and cam_fwd.dot(to_item.normalized()) > 0.55:
+        if d < best_dist and cam_fwd.dot(to_item.normalized()) > 0.45:
             best_dist = d
             _focused_item = item
 

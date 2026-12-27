@@ -2,7 +2,7 @@
   "game": "ECHOES OF EARTH",
   "studio": "SuPra Studio",
   "creator": "Suman Debnath",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engine": "Godot 4.3 (Vulkan Mobile PBR)",
   "chapters": [
     {
@@ -12,20 +12,17 @@
         {
           "id": 1,
           "title": "Outpost Zero",
-          "status": "playable_vertical_slice",
-          "science": "Seismology & P/S-Wave Triangulation"
+          "status": "playable_vertical_slice"
         },
         {
           "id": 2,
           "title": "The Singing Ravine",
-          "status": "planned",
-          "science": "Acoustic Resonance & Rock Harmonics"
+          "status": "planned"
         },
         {
           "id": 3,
           "title": "The Glass Sinkhole",
-          "status": "planned",
-          "science": "Karst Geology & CO2 Density"
+          "status": "planned"
         }
       ]
     },
@@ -36,20 +33,17 @@
         {
           "id": 4,
           "title": "The Overgrown Observatory",
-          "status": "planned",
-          "science": "Optics, Spectrums & Botany"
+          "status": "planned"
         },
         {
           "id": 5,
           "title": "Saltwater Mirror",
-          "status": "planned",
-          "science": "Osmosis, Tides & Coastal Ecology"
+          "status": "planned"
         },
         {
           "id": 6,
           "title": "The Basalt Archive",
-          "status": "planned",
-          "science": "Geomagnetism & Basalt Formations"
+          "status": "planned"
         }
       ]
     },
@@ -60,20 +54,17 @@
         {
           "id": 7,
           "title": "Stormfront Station",
-          "status": "planned",
-          "science": "Atmospheric Electricity & Faraday Shielding"
+          "status": "planned"
         },
         {
           "id": 8,
           "title": "The Shifting Corridor",
-          "status": "planned",
-          "science": "Wave Interference & Spatial Deduction"
+          "status": "planned"
         },
         {
           "id": 9,
           "title": "The Whiteout Crossing",
-          "status": "planned",
-          "science": "Thermodynamics & Ice-Core Stratigraphy"
+          "status": "planned"
         }
       ]
     },
@@ -84,20 +75,17 @@
         {
           "id": 10,
           "title": "The Deep Array",
-          "status": "planned",
-          "science": "Geothermal Engineering & Fluid Pressure"
+          "status": "planned"
         },
         {
           "id": 11,
           "title": "Fracture Point",
-          "status": "planned",
-          "science": "Ecological Interdependence & Dampening"
+          "status": "planned"
         },
         {
           "id": 12,
           "title": "The Resonance Chamber",
-          "status": "planned",
-          "science": "Harmonic Synthesis & Planetary Systems"
+          "status": "planned"
         }
       ]
     }

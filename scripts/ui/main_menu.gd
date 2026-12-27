@@ -1,5 +1,6 @@
 extends Control
 
+var _modal_backdrop: ColorRect
 var _settings_panel: PanelContainer
 var _journal_panel: PanelContainer
 var _credits_panel: PanelContainer
@@ -9,6 +10,20 @@ func _ready() -> void:
     GameState.apply_graphics_preset(GameState.graphics_preset)
     AudioDirector.set_mood("Exploration")
     _build_ui()
+
+func _make_card_style() -> StyleBoxFlat:
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = Color(0.055, 0.085, 0.12, 0.98)
+    sb.border_color = Color(0.24, 0.78, 0.88, 0.85)
+    sb.border_width_left = 2
+    sb.border_width_right = 2
+    sb.border_width_top = 2
+    sb.border_width_bottom = 2
+    sb.corner_radius_top_left = 14
+    sb.corner_radius_top_right = 14
+    sb.corner_radius_bottom_left = 14
+    sb.corner_radius_bottom_right = 14
+    return sb
 
 func _build_ui() -> void:
     var bg := ColorRect.new()
@@ -62,26 +77,26 @@ func _build_ui() -> void:
     journal_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
         _refresh_journal()
-        _journal_panel.visible = true
+        _open_modal(_journal_panel)
     )
     center.add_child(journal_btn)
 
     var settings_btn := _make_button("SETTINGS (GRAPHICS, TOUCH & AUDIO)")
     settings_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
-        _settings_panel.visible = true
+        _open_modal(_settings_panel)
     )
     center.add_child(settings_btn)
 
     var credits_btn := _make_button("CREDITS & OFFLINE PRIVACY")
     credits_btn.pressed.connect(func():
         AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
-        _credits_panel.visible = true
+        _open_modal(_credits_panel)
     )
     center.add_child(credits_btn)
 
     var footer := Label.new()
-    footer.text = "v0.2.0 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
+    footer.text = "v0.2.1 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
     footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     footer.set_anchors_preset(PRESET_BOTTOM_WIDE)
     footer.offset_top = -54
@@ -90,44 +105,70 @@ func _build_ui() -> void:
     footer.add_theme_color_override("font_color", Color(0.50, 0.60, 0.68))
     add_child(footer)
 
+    # Full-screen dark dimmed backdrop behind modals (prevents text bleed-through)
+    _modal_backdrop = ColorRect.new()
+    _modal_backdrop.color = Color(0.01, 0.02, 0.03, 0.88)
+    _modal_backdrop.set_anchors_preset(PRESET_FULL_RECT)
+    _modal_backdrop.visible = false
+    add_child(_modal_backdrop)
+
     _build_settings_modal()
     _build_journal_modal()
     _build_credits_modal()
+
+func _open_modal(panel: PanelContainer) -> void:
+    _modal_backdrop.visible = true
+    _settings_panel.visible = false
+    _journal_panel.visible = false
+    _credits_panel.visible = false
+    panel.visible = true
+
+func _close_modals() -> void:
+    _modal_backdrop.visible = false
+    _settings_panel.visible = false
+    _journal_panel.visible = false
+    _credits_panel.visible = false
 
 func _make_button(label_text: String, primary: bool = false) -> Button:
     var btn := Button.new()
     btn.text = label_text
     btn.custom_minimum_size = Vector2(0, 74)
     btn.add_theme_font_size_override("font_size", 24 if primary else 21)
-    if primary:
-        btn.modulate = Color(0.30, 0.92, 0.98)
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = Color(0.08, 0.30, 0.36, 1.0) if primary else Color(0.10, 0.14, 0.19, 1.0)
+    sb.border_color = Color(0.32, 0.92, 0.98, 0.9) if primary else Color(0.28, 0.38, 0.46, 0.8)
+    sb.border_width_left = 2; sb.border_width_right = 2; sb.border_width_top = 2; sb.border_width_bottom = 2
+    sb.corner_radius_top_left = 10; sb.corner_radius_top_right = 10
+    sb.corner_radius_bottom_left = 10; sb.corner_radius_bottom_right = 10
+    btn.add_theme_stylebox_override("normal", sb)
     return btn
 
 func _make_modal(title_text: String) -> Array:
     var panel := PanelContainer.new()
     panel.visible = false
     panel.set_anchors_preset(PRESET_CENTER)
-    panel.offset_left = -460
-    panel.offset_right = 460
-    panel.offset_top = -320
-    panel.offset_bottom = 320
+    panel.offset_left = -480
+    panel.offset_right = 480
+    panel.offset_top = -330
+    panel.offset_bottom = 330
+    panel.add_theme_stylebox_override("panel", _make_card_style())
     add_child(panel)
 
     var margin := MarginContainer.new()
-    margin.add_theme_constant_override("margin_left", 28)
-    margin.add_theme_constant_override("margin_right", 28)
-    margin.add_theme_constant_override("margin_top", 24)
-    margin.add_theme_constant_override("margin_bottom", 24)
+    margin.add_theme_constant_override("margin_left", 32)
+    margin.add_theme_constant_override("margin_right", 32)
+    margin.add_theme_constant_override("margin_top", 26)
+    margin.add_theme_constant_override("margin_bottom", 26)
     panel.add_child(margin)
 
     var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation", 14)
+    box.add_theme_constant_override("separation", 16)
     margin.add_child(box)
 
     var h := Label.new()
     h.text = title_text
     h.add_theme_font_size_override("font_size", 30)
-    h.add_theme_color_override("font_color", Color(0.32, 0.88, 0.95))
+    h.add_theme_color_override("font_color", Color(0.32, 0.90, 0.98))
     box.add_child(h)
 
     return [panel, box]
@@ -180,7 +221,7 @@ func _build_settings_modal() -> void:
     box.add_child(vol_slider)
 
     var close_btn := _make_button("CLOSE & SAVE", true)
-    close_btn.pressed.connect(func(): _settings_panel.visible = false)
+    close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)
 
 func _build_journal_modal() -> void:
@@ -195,7 +236,7 @@ func _build_journal_modal() -> void:
     box.add_child(_journal_text)
 
     var close_btn := _make_button("CLOSE JOURNAL", true)
-    close_btn.pressed.connect(func(): _journal_panel.visible = false)
+    close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)
 
 func _refresh_journal() -> void:
@@ -236,5 +277,5 @@ Privacy & Security Guarantee:
     box.add_child(info)
 
     var close_btn := _make_button("CLOSE", true)
-    close_btn.pressed.connect(func(): _credits_panel.visible = false)
+    close_btn.pressed.connect(_close_modals)
     box.add_child(close_btn)

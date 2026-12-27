@@ -8,15 +8,13 @@ signal level_completed(level_id: int)
 var current_chapter: int = 1
 var current_level: int = 1
 var curiosity_phase: String = "Discover"
-var current_objective: String = "Explore Outpost Zero and inspect the silent desk console."
+var current_objective: String = "Walk into Outpost Zero and inspect the Field Recorder, Piezolite, or Seismic Console."
 
-# Player Settings (Zero Login — Stored Locally)
 var camera_sensitivity: float = 0.28
 var one_handed_mode: bool = false
 var haptics_enabled: bool = true
-var graphics_preset: String = "High"  # Low, Medium, High, Ultra
+var graphics_preset: String = "Medium"
 
-# Unlocked Journal Entries: id -> Dictionary {id, title, summary, is_verified_science}
 var journal_entries: Dictionary = {}
 var completed_levels: Array = []
 
@@ -58,17 +56,13 @@ func apply_graphics_preset(preset: String) -> void:
         return
     match preset:
         "Low":
-            vp.scaling_3d_scale = 0.72
-            vp.msaa_3d = Viewport.MSAA_DISABLED
+            vp.scaling_3d_scale = 0.75
         "Medium":
-            vp.scaling_3d_scale = 0.85
-            vp.msaa_3d = Viewport.MSAA_2X
+            vp.scaling_3d_scale = 0.90
         "High":
             vp.scaling_3d_scale = 1.0
-            vp.msaa_3d = Viewport.MSAA_2X
         "Ultra":
             vp.scaling_3d_scale = 1.0
-            vp.msaa_3d = Viewport.MSAA_4X
     SaveVault.save_progress()
 
 func trigger_haptic(duration_ms: int = 25) -> void:

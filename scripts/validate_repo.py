@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated structural, asset, and OWASP MASVS security validator for ECHOES OF EARTH (Godot 4.3)."""
+"""Automated structural, asset, and OWASP MASVS security validator for ECHOES OF EARTH v0.2.1."""
 
 import json
 import sys
@@ -14,6 +14,7 @@ def check_required_files():
         "project.godot",
         "export_presets.cfg",
         "assets/icon.png",
+        "assets/splash.png",
         "assets/shaders/piezolite_resonance.gdshader",
         "assets/audio/stem_ambient_wind.wav",
         "assets/audio/stem_exploration_piano.wav",
@@ -35,22 +36,23 @@ def check_required_files():
 
 def check_export_security():
     cfg = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
-    must_be_false = [
-        "permissions/internet=false",
-        "permissions/camera=false",
-        "permissions/record_audio=false",
-        "permissions/access_fine_location=false",
-        "permissions/read_external_storage=false",
-        "permissions/write_external_storage=false",
-    ]
-    for rule in must_be_false:
+    for rule in [
+        'gradle_build/use_gradle_build=false',
+        'gradle_build/min_sdk=""',
+        'gradle_build/target_sdk=""',
+        'permissions/internet=false',
+        'permissions/camera=false',
+        'permissions/record_audio=false',
+        'permissions/access_fine_location=false',
+        'permissions/read_external_storage=false',
+        'permissions/write_external_storage=false',
+    ]:
         if rule not in cfg:
-            ERRORS.append(f"OWASP MASVS violation: missing '{rule}' in export_presets.cfg")
+            ERRORS.append(f"Export/MASVS rule violation: missing '{rule}' in export_presets.cfg")
 
 
 def check_json():
-    p = ROOT / "assets/data/campaign_levels.json"
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = json.loads((ROOT / "assets/data/campaign_levels.json").read_text(encoding="utf-8"))
     chapters = data.get("chapters", [])
     total = sum(len(c.get("levels", [])) for c in chapters)
     if len(chapters) != 4 or total != 12:
@@ -66,7 +68,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.2.0 (Godot 4.3 Vulkan Mobile) verified.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.2.1 verified.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 extends Node
 
-# Independent Volume Controls (0.0 to 1.0) per Section 6 of Master Brief
 var master_volume: float = 1.0
 var music_volume: float = 0.85
 var ambient_volume: float = 0.85
@@ -53,15 +52,30 @@ func set_mood(mood: String) -> void:
     active_mood = mood
     match mood:
         "Silence":
-            _target_ambient = 0.0; _target_exploration = 0.0; _target_tension = 0.0; _target_discovery = 0.0
+            _target_ambient = 0.0
+            _target_exploration = 0.0
+            _target_tension = 0.0
+            _target_discovery = 0.0
         "AmbientOnly":
-            _target_ambient = 1.0; _target_exploration = 0.0; _target_tension = 0.0; _target_discovery = 0.0
+            _target_ambient = 1.0
+            _target_exploration = 0.0
+            _target_tension = 0.0
+            _target_discovery = 0.0
         "Exploration":
-            _target_ambient = 0.75; _target_exploration = 0.90; _target_tension = 0.0; _target_discovery = 0.0
+            _target_ambient = 0.75
+            _target_exploration = 0.90
+            _target_tension = 0.0
+            _target_discovery = 0.0
         "Tension":
-            _target_ambient = 0.80; _target_exploration = 0.12; _target_tension = 0.95; _target_discovery = 0.0
+            _target_ambient = 0.80
+            _target_exploration = 0.12
+            _target_tension = 0.95
+            _target_discovery = 0.0
         "Discovery":
-            _target_ambient = 0.55; _target_exploration = 0.55; _target_tension = 0.0; _target_discovery = 1.0
+            _target_ambient = 0.55
+            _target_exploration = 0.55
+            _target_tension = 0.0
+            _target_discovery = 1.0
 
 func play_sfx(res_path: String) -> void:
     var s := load(res_path)
