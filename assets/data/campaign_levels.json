@@ -1,0 +1,105 @@
+{
+  "game": "ECHOES OF EARTH",
+  "studio": "SuPra Studio",
+  "creator": "Suman Debnath",
+  "version": "0.2.0",
+  "engine": "Godot 4.3 (Vulkan Mobile PBR)",
+  "chapters": [
+    {
+      "chapter": 1,
+      "name": "The Awakening",
+      "levels": [
+        {
+          "id": 1,
+          "title": "Outpost Zero",
+          "status": "playable_vertical_slice",
+          "science": "Seismology & P/S-Wave Triangulation"
+        },
+        {
+          "id": 2,
+          "title": "The Singing Ravine",
+          "status": "planned",
+          "science": "Acoustic Resonance & Rock Harmonics"
+        },
+        {
+          "id": 3,
+          "title": "The Glass Sinkhole",
+          "status": "planned",
+          "science": "Karst Geology & CO2 Density"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "name": "The Forgotten World",
+      "levels": [
+        {
+          "id": 4,
+          "title": "The Overgrown Observatory",
+          "status": "planned",
+          "science": "Optics, Spectrums & Botany"
+        },
+        {
+          "id": 5,
+          "title": "Saltwater Mirror",
+          "status": "planned",
+          "science": "Osmosis, Tides & Coastal Ecology"
+        },
+        {
+          "id": 6,
+          "title": "The Basalt Archive",
+          "status": "planned",
+          "science": "Geomagnetism & Basalt Formations"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "name": "The Distortion",
+      "levels": [
+        {
+          "id": 7,
+          "title": "Stormfront Station",
+          "status": "planned",
+          "science": "Atmospheric Electricity & Faraday Shielding"
+        },
+        {
+          "id": 8,
+          "title": "The Shifting Corridor",
+          "status": "planned",
+          "science": "Wave Interference & Spatial Deduction"
+        },
+        {
+          "id": 9,
+          "title": "The Whiteout Crossing",
+          "status": "planned",
+          "science": "Thermodynamics & Ice-Core Stratigraphy"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "name": "The Truth",
+      "levels": [
+        {
+          "id": 10,
+          "title": "The Deep Array",
+          "status": "planned",
+          "science": "Geothermal Engineering & Fluid Pressure"
+        },
+        {
+          "id": 11,
+          "title": "Fracture Point",
+          "status": "planned",
+          "science": "Ecological Interdependence & Dampening"
+        },
+        {
+          "id": 12,
+          "title": "The Resonance Chamber",
+          "status": "planned",
+          "science": "Harmonic Synthesis & Planetary Systems"
+        }
+      ]
+    }
+  ]
+}
