@@ -96,7 +96,7 @@ func _build_ui() -> void:
     center.add_child(credits_btn)
 
     var footer: Label = Label.new()
-    footer.text = "v0.3.0 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
+    footer.text = "v0.4.0 Vertical Slice  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
     footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     footer.set_anchors_preset(PRESET_BOTTOM_WIDE)
     footer.offset_top = -54
@@ -268,7 +268,7 @@ func _build_credits_modal() -> void:
     var info: Label = Label.new()
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     info.add_theme_font_size_override("font_size", 21)
-    info.text = "ECHOES OF EARTH v0.3.0
+    info.text = "ECHOES OF EARTH v0.4.0
 A SuPra Studio Original
 
 Creator & Director: Suman Debnath

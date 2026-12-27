@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.3.0."""
+"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.4.0."""
 
 import json
 import sys
@@ -22,6 +22,12 @@ def check_required_files():
         "assets/audio/stem_discovery_swell.wav",
         "assets/audio/sfx_step_gravel.wav",
         "assets/audio/sfx_step_metal.wav",
+        "assets/audio/sfx_seismic_climax.wav",
+        "assets/textures/particle_steam.png",
+        "assets/textures/console_seismograph.png",
+        "assets/textures/concrete_foundation_albedo.png",
+        "assets/textures/concrete_foundation_normal.png",
+        "assets/textures/pine_foliage_albedo.png",
         "scenes/main_menu.tscn",
         "scenes/level1_outpost_zero.tscn",
         "scripts/core/game_state.gd",
@@ -84,7 +90,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.3.0 strictly validated.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.4.0 strictly validated.")
 
 
 if __name__ == "__main__":
