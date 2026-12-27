@@ -96,7 +96,7 @@ func _build_environment() -> void:
     env.fog_light_color = Color(0.54, 0.64, 0.70)
     env.fog_density = 0.0095
 
-    if GameState.graphics_quality in ["High", "Ultra"]:
+    if GameState.graphics_preset in ["High", "Ultra"]:
         env.glow_enabled = true
         env.glow_intensity = 0.50
         env.glow_bloom = 0.20
@@ -108,7 +108,7 @@ func _build_environment() -> void:
     sun.rotation_degrees = Vector3(-24.0, 42.0, 0.0)
     sun.light_color = Color(1.0, 0.89, 0.74)
     sun.light_energy = 2.05
-    sun.shadow_enabled = (GameState.graphics_quality != "Low")
+    sun.shadow_enabled = (GameState.graphics_preset != "Low")
     sun.shadow_bias = 0.03
     add_child(sun)
 

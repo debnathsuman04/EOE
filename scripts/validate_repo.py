@@ -80,9 +80,35 @@ def check_json():
         ERRORS.append(f"Expected 4 chapters & 12 levels, found {len(chapters)} & {total}")
 
 
+
+def check_autoload_symbols():
+    import re as _re
+    autoload_files = {
+        "GameState": ROOT / "scripts/core/game_state.gd",
+        "AudioDirector": ROOT / "scripts/core/audio_director.gd",
+        "SaveVault": ROOT / "scripts/core/save_vault.gd",
+    }
+    declared = {}
+    for name, fpath in autoload_files.items():
+        syms = set()
+        for ln in fpath.read_text(encoding="utf-8").splitlines():
+            m = _re.match(r"^(?:var|const|signal|func)\s+([A-Za-z_][A-Za-z0-9_]*)", ln)
+            if m:
+                syms.add(m.group(1))
+        declared[name] = syms
+    for gd in sorted(ROOT.rglob("*.gd")):
+        for lineno, ln in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            if ln.strip().startswith("#"):
+                continue
+            for name, syms in declared.items():
+                for m in _re.finditer(rf"{name}\.([A-Za-z_][A-Za-z0-9_]*)", ln):
+                    if m.group(1) not in syms:
+                        ERRORS.append(f"Undefined autoload member {name}.{m.group(1)} in {gd.relative_to(ROOT)}:{lineno}")
+
 def main():
     check_required_files()
     check_gdscript_strictness()
+    check_autoload_symbols()
     check_export_security()
     check_json()
     if ERRORS:
