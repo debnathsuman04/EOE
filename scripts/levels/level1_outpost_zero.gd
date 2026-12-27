@@ -564,7 +564,7 @@ func _input(event: InputEvent) -> void:
             return
 
         if event.index == _move_touch_id:
-            var delta_pos := (event.position - _move_origin) / 95.0
+            var delta_pos: Vector2 = (event.position - _move_origin) / 95.0
             _move_vec = delta_pos.limit_length(1.0)
             _joy_knob.position = Vector2(58, 58) + _move_vec * 54.0
         elif event.index == _look_touch_id:
