@@ -65,11 +65,28 @@ func _build_rendered_backdrop() -> void:
         _motes_layer.add_child(dot)
         _motes.append({"node": dot, "vx": 12.0 + float(i % 5) * 4.0, "vy": 6.0 + float(i % 3) * 3.0})
 
-    # Left-side gradient scrim for razor-sharp editorial typography
-    var scrim: ColorRect = ColorRect.new()
-    scrim.anchor_left = 0.0; scrim.anchor_right = 0.56
-    scrim.anchor_top = 0.0; scrim.anchor_bottom = 1.0
-    scrim.color = Color(0.03, 0.05, 0.08, 0.52)
+    # Smooth feathered horizontal gradient scrim (zero hard vertical seam)
+    var grad: Gradient = Gradient.new()
+    grad.offsets = PackedFloat32Array([0.0, 0.34, 0.58, 0.82, 1.0])
+    grad.colors = PackedColorArray([
+        Color(0.02, 0.04, 0.07, 0.82),
+        Color(0.02, 0.04, 0.07, 0.58),
+        Color(0.02, 0.04, 0.07, 0.16),
+        Color(0.02, 0.04, 0.07, 0.02),
+        Color(0.02, 0.04, 0.07, 0.0)
+    ])
+    var grad_tex: GradientTexture2D = GradientTexture2D.new()
+    grad_tex.gradient = grad
+    grad_tex.fill = GradientTexture2D.FILL_LINEAR
+    grad_tex.fill_from = Vector2(0.0, 0.5)
+    grad_tex.fill_to = Vector2(1.0, 0.5)
+    grad_tex.width = 256
+    grad_tex.height = 16
+    var scrim: TextureRect = TextureRect.new()
+    scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+    scrim.texture = grad_tex
+    scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    scrim.stretch_mode = TextureRect.STRETCH_SCALE
     scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(scrim)
 
@@ -169,7 +186,7 @@ func _build_editorial_ui() -> void:
     col.add_child(credits_btn)
 
     var footer: Label = Label.new()
-    footer.text = "v0.7.0  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
+    footer.text = "v0.8.0  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
     footer.anchor_left = 0.06
     footer.anchor_right = 0.94
     footer.anchor_top = 0.92
@@ -399,7 +416,7 @@ func _build_modals() -> void:
     c_box.add_child(c_title)
 
     var info: Label = Label.new()
-    info.text = "ECHOES OF EARTH v0.7.0
+    info.text = "ECHOES OF EARTH v0.8.0
 A SuPra Studio Original
 
 Creator & Director: Suman Debnath

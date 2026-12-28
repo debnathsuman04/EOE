@@ -23,6 +23,8 @@ var _playing_demo: bool = false
 var _demo_step: int = 0
 var _demo_timer: float = 0.0
 var _monolith_buttons: Array = []
+var _relic_box_btn: Button = null
+var _has_dragged: bool = false
 
 # Room 3 State
 var _pillars_touched: Dictionary = {}
@@ -75,13 +77,14 @@ func _start_ambient_wind() -> void:
         wav.loop_end = int(wav.get_length() * wav.mix_rate)
         var wp: AudioStreamPlayer = AudioStreamPlayer.new()
         wp.stream = wav
-        wp.volume_db = -10.0
+        wp.volume_db = -15.0
         add_child(wp)
         wp.play()
 
 func _build_stage() -> void:
     _stage = Control.new()
     _stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+    _stage.scale = Vector2(1.18, 1.18)
     _stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_stage)
 
@@ -265,6 +268,7 @@ func _load_room(room_idx: int) -> void:
     _pan_target = Vector2.ZERO
     _playing_demo = false
     _monolith_buttons.clear()
+    _relic_box_btn = null
 
     for c in _hotspots_layer.get_children():
         c.queue_free()
@@ -274,12 +278,13 @@ func _load_room(room_idx: int) -> void:
         if t0 is Texture2D:
             _room_bg.texture = t0
         _room_title_lbl.text = "ROOM 1 OF 3  •  OUTPOST ZERO STUDY"
-        _objective_lbl.text = "Find the 3 hidden symbols in the study to unlock the glowing brass Relic Box."
+        _objective_lbl.text = "Find the 3 hidden symbols in the study to unlock the glowing Brass Relic Box."
         AudioDirector.set_mood("Calm")
         _add_hotspot(Vector2(0.18, 0.28), "MYSTERY MAP", Color(0.95, 0.78, 0.42, 0.9), _on_r1_map)
         _add_hotspot(Vector2(0.18, 0.68), "TAPE RECORDER", Color(0.95, 0.78, 0.42, 0.9), _on_r1_tape)
         _add_hotspot(Vector2(0.79, 0.78), "WARM COFFEE", Color(0.95, 0.78, 0.42, 0.9), _on_r1_coffee)
-        _add_hotspot(Vector2(0.58, 0.70), "BRASS RELIC BOX", Color(0.36, 0.94, 1.0, 0.95), _on_r1_box)
+        _add_hotspot(Vector2(0.68, 0.34), "WINDOW & TELESCOPE", Color(0.54, 0.84, 0.98, 0.88), _on_r1_window)
+        _relic_box_btn = _add_hotspot(Vector2(0.58, 0.70), "BRASS RELIC BOX", Color(0.36, 0.94, 1.0, 0.95), _on_r1_box)
         _show_story("Outpost Zero Study — warm light, fresh coffee, and an impossible mystery. Drag to look around and tap any glowing spot.", 7.5)
 
     elif room_idx == 1:
@@ -330,6 +335,15 @@ func _update_satchel() -> void:
             _satchel_lbl.text = "SYMBOLS FOUND: 0 / 3  (Check Map, Tape & Coffee)"
         else:
             _satchel_lbl.text = "SYMBOLS: " + " • ".join(PackedStringArray(found))
+        if found.size() == 3 and not _relic_unlocked:
+            _objective_lbl.text = "All 3 symbols found! Tap the golden BRASS RELIC BOX to enter PEAK • WAVE • ECHO."
+            if _relic_box_btn != null:
+                _relic_box_btn.text = "★ UNLOCK RELIC BOX"
+                _relic_box_btn.add_theme_stylebox_override("normal", _make_hud_style(Color(1.0, 0.86, 0.32, 1.0)))
+                _relic_box_btn.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+        elif _relic_unlocked and _relic_box_btn != null:
+            _objective_lbl.text = "Relic Box unlocked! Tap 'NEXT AREA →' or the Relic Box to enter The Ravine Overlook."
+            _relic_box_btn.text = "GO TO RAVINE →"
     elif _current_room == 1:
         _satchel_lbl.text = "PORTAL SEAL: OPEN!" if _portal_unlocked else ("HARMONY STEP: %d / 4" % _chime_progress.size())
     else:
@@ -365,12 +379,32 @@ func _on_r1_coffee() -> void:
     _update_satchel()
     _show_story("WARM COFFEE: Still steaming hot! Under the mug is a coaster etched with Symbol 3: ECHO.", 7.5)
 
+func _on_r1_window() -> void:
+    GameState.trigger_haptic(20)
+    AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
+    GameState.unlock_journal("clue_window_beam", "The Ravine Signal", "Through the rain-streaked observatory window, a pillar of turquoise light rises from the pine ravine below—pulsing like a heartbeat.", false)
+    _show_story("WINDOW & TELESCOPE: Through the cold Himalayan rain, a beam of turquoise light pierces the ravine below. The Relic Box holds the key outside.", 7.5)
+
+func _refresh_lock_hint() -> void:
+    if _lock_status_lbl == null:
+        return
+    var s1: String = "1. PEAK" if _found_clues.has("map") else "1. ?"
+    var s2: String = "2. WAVE" if _found_clues.has("tape") else "2. ?"
+    var s3: String = "3. ECHO" if _found_clues.has("coffee") else "3. ?"
+    if _found_clues.has("map") and _found_clues.has("tape") and _found_clues.has("coffee"):
+        _lock_status_lbl.text = "Discovered Code:   " + s1 + "   •   " + s2 + "   •   " + s3
+        _lock_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.44))
+    else:
+        _lock_status_lbl.text = "Found so far:  " + s1 + "  •  " + s2 + "  •  " + s3 + "   (Search Map, Tape & Coffee)"
+        _lock_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.92))
+
 func _on_r1_box() -> void:
     GameState.trigger_haptic(25)
     AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
     if _relic_unlocked:
         _load_room(1)
         return
+    _refresh_lock_hint()
     _lock_backdrop.visible = true
     _lock_panel.visible = true
 
@@ -417,9 +451,9 @@ func _build_relic_lock_modal() -> void:
     for i in range(3):
         var idx: int = i
         var b: Button = Button.new()
-        b.text = str(DIAL_SYMBOLS[0])
-        b.custom_minimum_size = Vector2(180, 96)
-        b.add_theme_font_size_override("font_size", 24)
+        b.text = "▲\n" + str(DIAL_SYMBOLS[0]) + "\n▼"
+        b.custom_minimum_size = Vector2(190, 114)
+        b.add_theme_font_size_override("font_size", 22)
         b.add_theme_stylebox_override("normal", _make_hud_style(Color(0.94, 0.78, 0.42, 0.9)))
         b.pressed.connect(func(): _cycle_dial(idx))
         dial_row.add_child(b)
@@ -449,7 +483,7 @@ func _cycle_dial(idx: int) -> void:
     var next_v: int = (int(_dial_indices[idx]) + 1) % DIAL_SYMBOLS.size()
     _dial_indices[idx] = next_v
     var btn: Button = _dial_btns[idx]
-    btn.text = str(DIAL_SYMBOLS[next_v])
+    btn.text = "▲\n" + str(DIAL_SYMBOLS[next_v]) + "\n▼"
 
     if int(_dial_indices[0]) == int(DIAL_SOLUTION[0]) and int(_dial_indices[1]) == int(DIAL_SOLUTION[1]) and int(_dial_indices[2]) == int(DIAL_SOLUTION[2]):
         _relic_unlocked = true
@@ -459,6 +493,7 @@ func _cycle_dial(idx: int) -> void:
         GameState.trigger_haptic(90)
         _lock_backdrop.visible = false
         _lock_panel.visible = false
+        _update_satchel()
         _refresh_nav_buttons()
         _show_story("CLICK! The Brass Relic Box opens—inside glows an Echo Key pointing outside! Tap 'NEXT AREA →' to step onto the Ravine Overlook.", 9.0)
 
@@ -596,18 +631,21 @@ func _input(event: InputEvent) -> void:
             _drag_id = -1
     elif event is InputEventScreenDrag:
         var dev: InputEventScreenDrag = event
-        if dev.index == _drag_id:
-            _pan_target.x = clamp(_pan_target.x + dev.relative.x * 0.12, -34.0, 34.0)
-            _pan_target.y = clamp(_pan_target.y + dev.relative.y * 0.10, -20.0, 20.0)
+        if dev.index == _drag_id and not _playing_demo:
+            _has_dragged = true
+            var max_x: float = max(90.0, size.x * 0.085)
+            var max_y: float = max(48.0, size.y * 0.080)
+            _pan_target.x = clamp(_pan_target.x + dev.relative.x * 0.55, -max_x, max_x)
+            _pan_target.y = clamp(_pan_target.y + dev.relative.y * 0.48, -max_y, max_y)
 
 func _process(delta: float) -> void:
     _breath_t += delta
-    _pan_offset = _pan_offset.lerp(_pan_target, min(1.0, delta * 5.0))
+    _pan_offset = _pan_offset.lerp(_pan_target, min(1.0, delta * 7.5))
     if _stage != null:
         _stage.pivot_offset = size * 0.5
-        var sc: float = 1.08 + sin(_breath_t * 0.45) * 0.008
+        var sc: float = 1.20 + sin(_breath_t * 0.45) * 0.008
         _stage.scale = Vector2(sc, sc)
-        _stage.position = _pan_offset + Vector2(sin(_breath_t * 0.35) * 4.0, cos(_breath_t * 0.28) * 2.5)
+        _stage.position = _pan_offset + Vector2(sin(_breath_t * 0.38) * 5.0, cos(_breath_t * 0.30) * 3.0)
 
     if _dialog_panel != null and _dialog_panel.visible and _dialog_timer > 0.0:
         _dialog_timer -= delta

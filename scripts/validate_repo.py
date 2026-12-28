@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.7.0."""
+"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.8.0."""
 
 import json
 import sys
@@ -167,7 +167,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.7.0 strictly validated.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.8.0 strictly validated.")
 
 
 if __name__ == "__main__":
