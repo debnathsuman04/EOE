@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.6.0."""
+"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.7.0."""
 
 import json
 import sys
@@ -38,6 +38,16 @@ def check_required_files():
         "scenes/level2_pine_ridge_ravine.tscn",
         "scripts/levels/level2_pine_ridge_ravine.gd",
         "scripts/ui/harmonic_tuner.gd",
+        "scenes/playable_chapter1.tscn",
+        "scripts/levels/playable_chapter1.gd",
+        "assets/textures/menu_vista.png",
+        "assets/textures/room1_study.png",
+        "assets/textures/room2_ravine.png",
+        "assets/textures/room3_chamber.png",
+        "assets/audio/sfx_chime_1.wav",
+        "assets/audio/sfx_chime_2.wav",
+        "assets/audio/sfx_chime_3.wav",
+        "assets/audio/sfx_chime_4.wav",
         "scenes/main_menu.tscn",
         "scenes/level1_outpost_zero.tscn",
         "scripts/core/game_state.gd",
@@ -136,7 +146,8 @@ def check_autoload_arities():
             if ln.strip().startswith("#"):
                 continue
             for name, fdict in sigs.items():
-                for m in _re.finditer(rf"\b{name}\.([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)", ln):
+                safe_ln = _re.sub(r'"(?:\\.|[^"\\])*"', '"S"', ln)
+                for m in _re.finditer(rf"\b{name}\.([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)", safe_ln):
                     fn, arg_str = m.group(1), m.group(2).strip()
                     if fn in fdict:
                         clean_args = _re.sub(r'"[^"]*"', '"S"', arg_str); argc = 0 if not clean_args else len([a for a in clean_args.split(",")])
@@ -156,7 +167,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.6.0 strictly validated.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.7.0 strictly validated.")
 
 
 if __name__ == "__main__":
