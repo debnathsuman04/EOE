@@ -233,6 +233,15 @@ func _add_layered_pine(pos: Vector3, scale_mul: float, bark_mat: Material, folia
     trunk_mi.material_override = bark_mat
     trunk_mi.position = Vector3(0, 2.3 * scale_mul, 0)
     root.add_child(trunk_mi)
+    var t_sb: StaticBody3D = StaticBody3D.new()
+    var t_cs: CollisionShape3D = CollisionShape3D.new()
+    var t_sh: CylinderShape3D = CylinderShape3D.new()
+    t_sh.radius = 0.42 * scale_mul
+    t_sh.height = 4.6 * scale_mul
+    t_cs.shape = t_sh
+    t_cs.position = Vector3(0, 2.3 * scale_mul, 0)
+    t_sb.add_child(t_cs)
+    root.add_child(t_sb)
 
     var tiers: Array = [
         {"y": 2.4, "r": 2.45, "h": 2.1, "seg": 7, "tilt": 3.0},
@@ -287,29 +296,39 @@ func _build_himalayan_peaks_ring() -> void:
     # Majestic distant snow-capped Himalayan mountain range ringing the horizon
     var st: SurfaceTool = SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var segs: int = 64
-    var r_inner: float = 48.0
-    var r_peak: float = 92.0
-    var col_base: Color = Color(0.14, 0.17, 0.21)
+    var segs: int = 72
+    var r_inner: float = 42.0
+    var r_peak: float = 78.0
+    var r_outer: float = 112.0
+    var col_base: Color = Color(0.16, 0.20, 0.24)
     var col_snow: Color = Color(0.84, 0.88, 0.92)
 
     for i in range(segs):
         var a0: float = (float(i) / float(segs)) * TAU
         var a1: float = (float(i + 1) / float(segs)) * TAU
-        var h0: float = 16.0 + abs(sin(a0 * 5.0 + 0.4)) * 22.0 + abs(cos(a0 * 11.0)) * 9.0
-        var h1: float = 16.0 + abs(sin(a1 * 5.0 + 0.4)) * 22.0 + abs(cos(a1 * 11.0)) * 9.0
-        var p_in0: Vector3 = Vector3(cos(a0) * r_inner, -2.0, sin(a0) * r_inner)
-        var p_in1: Vector3 = Vector3(cos(a1) * r_inner, -2.0, sin(a1) * r_inner)
+        var h0: float = 16.0 + sin(a0 * 4.0 + 0.3) * 7.5 + cos(a0 * 7.0) * 4.5 + 8.0
+        var h1: float = 16.0 + sin(a1 * 4.0 + 0.3) * 7.5 + cos(a1 * 7.0) * 4.5 + 8.0
+        var p_in0: Vector3 = Vector3(cos(a0) * r_inner, -4.0, sin(a0) * r_inner)
+        var p_in1: Vector3 = Vector3(cos(a1) * r_inner, -4.0, sin(a1) * r_inner)
         var p_pk0: Vector3 = Vector3(cos(a0) * r_peak, h0, sin(a0) * r_peak)
         var p_pk1: Vector3 = Vector3(cos(a1) * r_peak, h1, sin(a1) * r_peak)
+        var p_out0: Vector3 = Vector3(cos(a0) * r_outer, -6.0, sin(a0) * r_outer)
+        var p_out1: Vector3 = Vector3(cos(a1) * r_outer, -6.0, sin(a1) * r_outer)
 
+        # Front slope facing valley
         st.set_color(col_base); st.add_vertex(p_in0)
         st.set_color(col_base); st.add_vertex(p_in1)
         st.set_color(col_snow); st.add_vertex(p_pk1)
-
         st.set_color(col_base); st.add_vertex(p_in0)
         st.set_color(col_snow); st.add_vertex(p_pk1)
         st.set_color(col_snow); st.add_vertex(p_pk0)
+        # Back slope closing the ridge cleanly
+        st.set_color(col_snow); st.add_vertex(p_pk0)
+        st.set_color(col_snow); st.add_vertex(p_pk1)
+        st.set_color(col_base); st.add_vertex(p_out1)
+        st.set_color(col_snow); st.add_vertex(p_pk0)
+        st.set_color(col_base); st.add_vertex(p_out1)
+        st.set_color(col_base); st.add_vertex(p_out0)
 
     st.generate_normals()
     var mi: MeshInstance3D = MeshInstance3D.new()
@@ -317,6 +336,7 @@ func _build_himalayan_peaks_ring() -> void:
     var m: StandardMaterial3D = StandardMaterial3D.new()
     m.vertex_color_use_as_albedo = true
     m.roughness = 0.94
+    m.cull_mode = BaseMaterial3D.CULL_DISABLED
     mi.material_override = m
     add_child(mi)
 
@@ -632,7 +652,7 @@ func _build_outpost_zero_world() -> void:
 
     var tree_coords: Array = [
         Vector3(-10.5, 0, -4.0), Vector3(-14.0, 0, -10.5), Vector3(-8.5, 0, -15.0),
-        Vector3(10.5, 0, -3.5), Vector3(13.5, 0, -16.0), Vector3(7.5, 0, -16.0),
+        Vector3(9.6, 0, 3.2), Vector3(13.5, 0, -16.0), Vector3(7.5, 0, -16.0),
         Vector3(-12.0, 0, 5.5), Vector3(11.5, 0, 6.0), Vector3(-3.0, 0, -17.5),
         Vector3(2.5, 0, -18.5), Vector3(-16.5, 0, 0.5), Vector3(16.0, 0, -1.5),
         Vector3(-6.5, 0, 11.5), Vector3(5.5, 0, 12.5)
@@ -1122,16 +1142,18 @@ Descend into the crystalline fault line and trace the origin of the signal."
     )
     btn_row.add_child(explore_btn)
 
-    var menu_btn: Button = Button.new()
-    menu_btn.text = "MAIN MENU & JOURNAL"
-    menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    menu_btn.custom_minimum_size = Vector2(0, 62)
-    menu_btn.add_theme_font_size_override("font_size", 20)
-    menu_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
-    menu_btn.pressed.connect(func():
-        get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+    var l2_btn: Button = Button.new()
+    l2_btn.text = "DESCEND TO LEVEL 2: RAVINE"
+    l2_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    l2_btn.custom_minimum_size = Vector2(0, 62)
+    l2_btn.add_theme_font_size_override("font_size", 20)
+    l2_btn.add_theme_color_override("font_color", Color(0.35, 0.98, 0.72))
+    l2_btn.add_theme_stylebox_override("normal", _make_hud_panel_style())
+    l2_btn.pressed.connect(func():
+        GameState.trigger_haptic(35)
+        get_tree().change_scene_to_file("res://scenes/level2_pine_ridge_ravine.tscn")
     )
-    btn_row.add_child(menu_btn)
+    btn_row.add_child(l2_btn)
 
 func _activate_ravine_flare_climax() -> void:
     if _ravine_flare_active:

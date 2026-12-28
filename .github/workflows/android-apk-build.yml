@@ -55,7 +55,8 @@ jobs:
           set -o pipefail
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . res://scenes/main_menu.tscn --quit-after 2 2>&1 | tee /tmp/menu_test.log
           /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . res://scenes/level1_outpost_zero.tscn --quit-after 3 2>&1 | tee /tmp/level1_test.log
-          if grep -E "SCRIPT ERROR|Parse Error|Invalid access|Cannot call" /tmp/menu_test.log /tmp/level1_test.log; then
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . res://scenes/level2_pine_ridge_ravine.tscn --quit-after 3 2>&1 | tee /tmp/level2_test.log
+          if grep -E "SCRIPT ERROR|Parse Error|Invalid access|Cannot call" /tmp/menu_test.log /tmp/level1_test.log /tmp/level2_test.log; then
             echo "SMOKE TEST FAILED: GDScript error detected!"
             exit 1
           fi
@@ -63,11 +64,11 @@ jobs:
 
       - name: Export Signed Android APK
         run: |
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.5.0.apk
-          ls -lh build/echoes-of-earth-v0.5.0.apk
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/echoes-of-earth-v0.6.0.apk
+          ls -lh build/echoes-of-earth-v0.6.0.apk
 
       - name: Upload Installable Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: echoes-of-earth-v0.5.0-apk
-          path: build/echoes-of-earth-v0.5.0.apk
+          name: echoes-of-earth-v0.6.0-apk
+          path: build/echoes-of-earth-v0.6.0.apk

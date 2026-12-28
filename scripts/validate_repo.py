@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.5.0."""
+"""Strict structural, GDScript type-safety, asset, and OWASP MASVS validator for ECHOES OF EARTH v0.6.0."""
 
 import json
 import sys
@@ -34,6 +34,10 @@ def check_required_files():
         "assets/audio/sfx_title_shear.wav",
         "assets/audio/sfx_flashlight_click.wav",
         "assets/audio/amb_himalayan_wind.wav",
+        "assets/audio/sfx_vault_unlock.wav",
+        "scenes/level2_pine_ridge_ravine.tscn",
+        "scripts/levels/level2_pine_ridge_ravine.gd",
+        "scripts/ui/harmonic_tuner.gd",
         "scenes/main_menu.tscn",
         "scenes/level1_outpost_zero.tscn",
         "scripts/core/game_state.gd",
@@ -111,10 +115,40 @@ def check_autoload_symbols():
                     if m.group(1) not in syms:
                         ERRORS.append(f"Undefined autoload member {name}.{m.group(1)} in {gd.relative_to(ROOT)}:{lineno}")
 
+
+def check_autoload_arities():
+    import re as _re
+    autoload_files = {
+        "GameState": ROOT / "scripts/core/game_state.gd",
+        "AudioDirector": ROOT / "scripts/core/audio_director.gd",
+        "SaveVault": ROOT / "scripts/core/save_vault.gd",
+    }
+    sigs = {}
+    for name, fpath in autoload_files.items():
+        sigs[name] = {}
+        for ln in fpath.read_text(encoding="utf-8").splitlines():
+            m = _re.match(r"^func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)", ln)
+            if m:
+                params = [x.strip() for x in m.group(2).split(",") if x.strip()]
+                sigs[name][m.group(1)] = (sum(1 for x in params if "=" not in x), len(params))
+    for gd in sorted(ROOT.rglob("*.gd")):
+        for lineno, ln in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            if ln.strip().startswith("#"):
+                continue
+            for name, fdict in sigs.items():
+                for m in _re.finditer(rf"\b{name}\.([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)", ln):
+                    fn, arg_str = m.group(1), m.group(2).strip()
+                    if fn in fdict:
+                        clean_args = _re.sub(r'"[^"]*"', '"S"', arg_str); argc = 0 if not clean_args else len([a for a in clean_args.split(",")])
+                        lo, hi = fdict[fn]
+                        if not (lo <= argc <= hi):
+                            ERRORS.append(f"Arity mismatch {name}.{fn} got {argc} args (expected {lo}..{hi}) in {gd.relative_to(ROOT)}:{lineno}")
+
 def main():
     check_required_files()
     check_gdscript_strictness()
     check_autoload_symbols()
+    check_autoload_arities()
     check_export_security()
     check_json()
     if ERRORS:
@@ -122,7 +156,7 @@ def main():
         for e in ERRORS:
             print("  -", e)
         sys.exit(1)
-    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.5.0 strictly validated.")
+    print("ALL CHECKS PASSED: ECHOES OF EARTH v0.6.0 strictly validated.")
 
 
 if __name__ == "__main__":

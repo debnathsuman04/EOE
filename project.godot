@@ -1,4 +1,4 @@
-; ECHOES OF EARTH v0.5.0 — A SuPra Studio Original (Creator: Suman Debnath)
+; ECHOES OF EARTH v0.6.0 — A SuPra Studio Original (Creator: Suman Debnath)
 config_version=5
 
 [application]
@@ -8,7 +8,7 @@ config/description="A SuPra Studio Original — Cinematic Scientific Mystery & T
 config/version="0.3.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
-boot_splash/bg_color=Color(0.035, 0.055, 0.075, 1)
+boot_splash/bg_color=Color(0.051, 0.067, 0.078, 1)
 boot_splash/image="res://assets/splash.png"
 boot_splash/fullsize=true
 config/icon="res://assets/icon.png"

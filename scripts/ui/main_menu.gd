@@ -11,11 +11,9 @@ var _onehand_btn: Button
 var _haptics_btn: Button
 var _volume_slider: HSlider
 
-# Live 3D Twilight Outpost Zero Backdrop Camera
 var _bg_cam: Camera3D
 var _bg_cam_time: float = 0.0
 
-# Theatrical 60 FPS Tectonic Fault Welcome Intro Overlay
 var _intro_layer: Control
 var _intro_top: TextureRect
 var _intro_bot: TextureRect
@@ -35,8 +33,39 @@ func _ready() -> void:
         _build_welcome_intro_overlay()
         _intro_active = true
 
+func _add_menu_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> MeshInstance3D:
+    var mi: MeshInstance3D = MeshInstance3D.new()
+    var b: BoxMesh = BoxMesh.new()
+    b.size = sz
+    mi.mesh = b
+    mi.material_override = mat
+    mi.position = pos
+    parent.add_child(mi)
+    return mi
+
+func _add_menu_pine(parent: Node3D, pos: Vector3, sc: float, bark: Material, fol: Material) -> void:
+    var r: Node3D = Node3D.new()
+    r.position = pos
+    parent.add_child(r)
+    var tr: MeshInstance3D = MeshInstance3D.new()
+    var tc: CylinderMesh = CylinderMesh.new()
+    tc.top_radius = 0.12 * sc; tc.bottom_radius = 0.24 * sc; tc.height = 3.8 * sc
+    tr.mesh = tc; tr.material_override = bark; tr.position = Vector3(0, 1.9 * sc, 0)
+    r.add_child(tr)
+    for k in range(4):
+        var cm: MeshInstance3D = MeshInstance3D.new()
+        var cone: CylinderMesh = CylinderMesh.new()
+        cone.top_radius = 0.04 * sc
+        cone.bottom_radius = (2.1 - float(k) * 0.42) * sc
+        cone.height = 1.9 * sc
+        cone.radial_segments = 7
+        cm.mesh = cone; cm.material_override = fol
+        cm.position = Vector3(0, (2.2 + float(k) * 1.15) * sc, 0)
+        cm.rotation_degrees.y = float(k) * 38.0
+        r.add_child(cm)
+
 func _build_live_3d_backdrop() -> void:
-    # Full-screen real-time 3D twilight Himalayan Outpost Zero vista behind the Main Menu!
+    # UPGRADED Twilight 3D Outpost Zero Vista (framed timber cabin, mullioned glow, pines, distant ravine beam)
     var svc: SubViewportContainer = SubViewportContainer.new()
     svc.set_anchors_preset(Control.PRESET_FULL_RECT)
     svc.stretch = true
@@ -57,41 +86,39 @@ func _build_live_3d_backdrop() -> void:
     var sky: Sky = Sky.new()
     var smat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
     smat.sky_top_color = Color(0.04, 0.07, 0.13)
-    smat.sky_horizon_color = Color(0.24, 0.30, 0.36)
+    smat.sky_horizon_color = Color(0.26, 0.33, 0.40)
     smat.ground_bottom_color = Color(0.03, 0.05, 0.07)
-    smat.ground_horizon_color = Color(0.14, 0.18, 0.22)
+    smat.ground_horizon_color = Color(0.14, 0.19, 0.24)
     sky.sky_material = smat
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    env.ambient_light_energy = 0.55
+    env.ambient_light_energy = 0.62
     env.tonemap_mode = Environment.TONE_MAPPER_ACES
     env.fog_enabled = true
-    env.fog_light_color = Color(0.18, 0.24, 0.30)
-    env.fog_density = 0.014
+    env.fog_light_color = Color(0.19, 0.25, 0.31)
+    env.fog_density = 0.015
     wenv.environment = env
     root3d.add_child(wenv)
 
     var moon: DirectionalLight3D = DirectionalLight3D.new()
-    moon.rotation_degrees = Vector3(-28.0, 38.0, 0.0)
-    moon.light_color = Color(0.68, 0.80, 0.96)
-    moon.light_energy = 1.15
+    moon.rotation_degrees = Vector3(-26.0, 38.0, 0.0)
+    moon.light_color = Color(0.72, 0.84, 0.98)
+    moon.light_energy = 1.25
     root3d.add_child(moon)
 
-    # Silhouette Himalayan peaks on horizon
+    # Closed double-sided Himalayan peaks silhouette
     var st: SurfaceTool = SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var segs: int = 36
+    var segs: int = 48
     for i in range(segs):
         var a0: float = (float(i) / float(segs)) * TAU
         var a1: float = (float(i + 1) / float(segs)) * TAU
-        var r_in: float = 28.0
-        var r_out: float = 54.0
-        var h0: float = 8.0 + abs(sin(a0 * 5.0)) * 12.0 + abs(cos(a0 * 9.0)) * 5.0
-        var h1: float = 8.0 + abs(sin(a1 * 5.0)) * 12.0 + abs(cos(a1 * 9.0)) * 5.0
-        var p0: Vector3 = Vector3(cos(a0) * r_in, -2.0, sin(a0) * r_in)
-        var p1: Vector3 = Vector3(cos(a1) * r_in, -2.0, sin(a1) * r_in)
-        var p2: Vector3 = Vector3(cos(a1) * r_out, h1, sin(a1) * r_out)
-        var p3: Vector3 = Vector3(cos(a0) * r_out, h0, sin(a0) * r_out)
+        var h0: float = 9.0 + sin(a0 * 4.0) * 4.5 + cos(a0 * 7.0) * 3.0 + 4.5
+        var h1: float = 9.0 + sin(a1 * 4.0) * 4.5 + cos(a1 * 7.0) * 3.0 + 4.5
+        var p0: Vector3 = Vector3(cos(a0) * 32.0, -2.5, sin(a0) * 32.0)
+        var p1: Vector3 = Vector3(cos(a1) * 32.0, -2.5, sin(a1) * 32.0)
+        var p2: Vector3 = Vector3(cos(a1) * 58.0, h1, sin(a1) * 58.0)
+        var p3: Vector3 = Vector3(cos(a0) * 58.0, h0, sin(a0) * 58.0)
         st.add_vertex(p0); st.add_vertex(p1); st.add_vertex(p2)
         st.add_vertex(p0); st.add_vertex(p2); st.add_vertex(p3)
     st.generate_normals()
@@ -100,92 +127,117 @@ func _build_live_3d_backdrop() -> void:
     var peak_mat: StandardMaterial3D = StandardMaterial3D.new()
     peak_mat.albedo_color = Color(0.11, 0.14, 0.18)
     peak_mat.roughness = 0.95
+    peak_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     peak_mi.material_override = peak_mat
     root3d.add_child(peak_mi)
 
-    # Misty ridge floor
-    var floor_mi: MeshInstance3D = MeshInstance3D.new()
-    var fbox: BoxMesh = BoxMesh.new()
-    fbox.size = Vector3(70, 1, 70)
-    floor_mi.mesh = fbox
-    floor_mi.position = Vector3(0, -0.5, 0)
     var fmat: StandardMaterial3D = StandardMaterial3D.new()
-    fmat.albedo_color = Color(0.08, 0.10, 0.11)
-    fmat.roughness = 0.95
-    floor_mi.material_override = fmat
-    root3d.add_child(floor_mi)
+    fmat.albedo_color = Color(0.09, 0.11, 0.12)
+    fmat.roughness = 0.94
+    _add_menu_box(root3d, Vector3(0, -0.5, 0), Vector3(80, 1, 80), fmat)
 
-    # Warm glowing Outpost Zero cabin silhouette in right-of-center focal third
-    var cab_mat: StandardMaterial3D = StandardMaterial3D.new()
-    cab_mat.albedo_color = Color(0.16, 0.12, 0.10)
-    cab_mat.roughness = 0.88
-    var cab: MeshInstance3D = MeshInstance3D.new()
-    var cbox: BoxMesh = BoxMesh.new()
-    cbox.size = Vector3(6.0, 3.2, 4.6)
-    cab.mesh = cbox
-    cab.position = Vector3(4.5, 1.6, -7.5)
-    cab.material_override = cab_mat
-    root3d.add_child(cab)
+    # Framed Outpost Zero Cabin (timber walls, overhanging steel roof, mullioned warm window, antenna)
+    var wood_m: StandardMaterial3D = StandardMaterial3D.new()
+    var wtex: Resource = load("res://assets/textures/wood_cabin_albedo.png")
+    if wtex is Texture2D:
+        wood_m.albedo_texture = wtex
+        wood_m.uv1_scale = Vector3(2, 1.5, 1)
+    wood_m.albedo_color = Color(0.55, 0.48, 0.44)
+    wood_m.roughness = 0.85
+
+    var roof_m: StandardMaterial3D = StandardMaterial3D.new()
+    roof_m.albedo_color = Color(0.12, 0.14, 0.16)
+    roof_m.roughness = 0.72
+
+    var cab_root: Node3D = Node3D.new()
+    cab_root.position = Vector3(4.6, 0.0, -7.8)
+    cab_root.rotation_degrees.y = -18.0
+    root3d.add_child(cab_root)
+
+    _add_menu_box(cab_root, Vector3(0, 1.7, 0), Vector3(6.4, 3.4, 5.0), wood_m)
+    _add_menu_box(cab_root, Vector3(0, 3.55, 0), Vector3(7.3, 0.28, 5.8), roof_m)
+    _add_menu_box(cab_root, Vector3(-3.8, 3.8, -1.8), Vector3(0.16, 7.6, 0.16), roof_m)
 
     var win_mat: StandardMaterial3D = StandardMaterial3D.new()
-    win_mat.albedo_color = Color(1.0, 0.78, 0.44)
+    win_mat.albedo_color = Color(1.0, 0.80, 0.46)
     win_mat.emission_enabled = true
-    win_mat.emission = Color(1.0, 0.74, 0.36)
-    win_mat.emission_energy_multiplier = 2.6
-    var win_mi: MeshInstance3D = MeshInstance3D.new()
-    var wbox: BoxMesh = BoxMesh.new()
-    wbox.size = Vector3(2.4, 1.1, 0.12)
-    win_mi.mesh = wbox
-    win_mi.position = Vector3(4.5, 1.8, -5.18)
-    win_mi.material_override = win_mat
-    root3d.add_child(win_mi)
+    win_mat.emission = Color(1.0, 0.72, 0.34)
+    win_mat.emission_energy_multiplier = 2.8
+    _add_menu_box(cab_root, Vector3(0.4, 1.9, 2.52), Vector3(2.8, 1.25, 0.08), win_mat)
+    # Window mullions
+    _add_menu_box(cab_root, Vector3(0.4, 1.9, 2.57), Vector3(0.08, 1.28, 0.06), roof_m)
+    _add_menu_box(cab_root, Vector3(-0.3, 1.9, 2.57), Vector3(0.06, 1.28, 0.06), roof_m)
+    _add_menu_box(cab_root, Vector3(1.1, 1.9, 2.57), Vector3(0.06, 1.28, 0.06), roof_m)
+    _add_menu_box(cab_root, Vector3(0.4, 1.9, 2.57), Vector3(2.84, 0.07, 0.06), roof_m)
 
     var warm_light: OmniLight3D = OmniLight3D.new()
-    warm_light.position = Vector3(4.5, 2.0, -4.4)
-    warm_light.light_color = Color(1.0, 0.76, 0.42)
-    warm_light.light_energy = 3.2
-    warm_light.omni_range = 11.0
-    root3d.add_child(warm_light)
+    warm_light.position = Vector3(0.4, 2.0, 3.4)
+    warm_light.light_color = Color(1.0, 0.74, 0.38)
+    warm_light.light_energy = 3.6
+    warm_light.omni_range = 12.0
+    cab_root.add_child(warm_light)
 
-    # Distant subtle cyan Piezolite horizon glow
+    # Silhouetted alpine pines framing Outpost Zero
+    var bark_m: StandardMaterial3D = StandardMaterial3D.new()
+    bark_m.albedo_color = Color(0.16, 0.12, 0.09)
+    var fol_m: StandardMaterial3D = StandardMaterial3D.new()
+    fol_m.albedo_color = Color(0.06, 0.12, 0.09)
+    for pt in [Vector3(-1.5, 0, -10.5), Vector3(9.8, 0, -9.2), Vector3(11.4, 0, -5.0), Vector3(2.2, 0, -14.2), Vector3(-4.2, 0, -6.5)]:
+        _add_menu_pine(root3d, pt, 1.05, bark_m, fol_m)
+
+    # Distant cyan Piezolite Ravine Flare pillar on the right horizon
+    var beam: MeshInstance3D = MeshInstance3D.new()
+    var bcyl: CylinderMesh = CylinderMesh.new()
+    bcyl.top_radius = 0.18; bcyl.bottom_radius = 0.55; bcyl.height = 18.0
+    beam.mesh = bcyl
+    beam.position = Vector3(13.2, 9.0, -16.5)
+    var bmat: StandardMaterial3D = StandardMaterial3D.new()
+    bmat.albedo_color = Color(0.18, 0.90, 1.0, 0.36)
+    bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    bmat.emission_enabled = true
+    bmat.emission = Color(0.16, 0.88, 1.0)
+    bmat.emission_energy_multiplier = 2.6
+    beam.material_override = bmat
+    root3d.add_child(beam)
+
     var piezo_glow: OmniLight3D = OmniLight3D.new()
-    piezo_glow.position = Vector3(13.0, 2.2, -13.5)
-    piezo_glow.light_color = Color(0.16, 0.86, 0.96)
-    piezo_glow.light_energy = 2.8
-    piezo_glow.omni_range = 16.0
+    piezo_glow.position = Vector3(13.2, 2.5, -16.5)
+    piezo_glow.light_color = Color(0.16, 0.88, 1.0)
+    piezo_glow.light_energy = 3.2
+    piezo_glow.omni_range = 18.0
     root3d.add_child(piezo_glow)
 
     _bg_cam = Camera3D.new()
-    _bg_cam.position = Vector3(-1.5, 2.4, 4.0)
-    _bg_cam.fov = 52.0
+    _bg_cam.position = Vector3(-1.5, 2.3, 4.2)
+    _bg_cam.fov = 50.0
     root3d.add_child(_bg_cam)
-    _bg_cam.look_at(Vector3(4.0, 1.8, -7.5), Vector3.UP)
+    if _bg_cam.is_inside_tree():
+        _bg_cam.look_at(Vector3(4.2, 1.85, -7.8), Vector3.UP)
 
-    # Subtle left-side matte gradient scrim so editorial typography stays razor-sharp
     var scrim: ColorRect = ColorRect.new()
     scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
-    scrim.color = Color(0.04, 0.06, 0.08, 0.56)
+    scrim.color = Color(0.03, 0.05, 0.07, 0.44)
     scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(scrim)
 
 func _make_editorial_btn_style(primary: bool = false) -> StyleBoxFlat:
     var sb: StyleBoxFlat = StyleBoxFlat.new()
-    sb.bg_color = Color(0.88, 0.85, 0.80, 0.95) if primary else Color(0.06, 0.08, 0.10, 0.82)
-    sb.border_color = Color(0.92, 0.90, 0.85, 0.95) if primary else Color(0.42, 0.48, 0.54, 0.55)
+    sb.bg_color = Color(0.90, 0.87, 0.82, 0.96) if primary else Color(0.06, 0.08, 0.10, 0.82)
+    sb.border_color = Color(0.94, 0.92, 0.88, 0.96) if primary else Color(0.45, 0.50, 0.56, 0.55)
     sb.set_border_width_all(1 if not primary else 2)
     sb.set_corner_radius_all(4)
-    sb.set_content_margin_all(16)
+    sb.set_content_margin_all(14)
     return sb
 
 func _build_editorial_ui() -> void:
-    # Left-aligned A24 / Remedy editorial menu column
     var col: VBoxContainer = VBoxContainer.new()
     col.anchor_left = 0.06
     col.anchor_right = 0.48
-    col.anchor_top = 0.10
+    col.anchor_top = 0.08
     col.anchor_bottom = 0.90
     col.alignment = BoxContainer.ALIGNMENT_CENTER
-    col.add_theme_constant_override("separation", 14)
+    col.add_theme_constant_override("separation", 12)
     add_child(col)
 
     var top_row: HBoxContainer = HBoxContainer.new()
@@ -193,7 +245,7 @@ func _build_editorial_ui() -> void:
     col.add_child(top_row)
 
     var icon_rect: TextureRect = TextureRect.new()
-    var icon_tex: Resource = load("res://assets/textures/app_icon.png")
+    var icon_tex: Resource = load("res://assets/icon.png")
     if icon_tex is Texture2D:
         icon_rect.texture = icon_tex
     icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -210,24 +262,24 @@ func _build_editorial_ui() -> void:
 
     var title: Label = Label.new()
     title.text = "ECHOES OF EARTH"
-    title.add_theme_font_size_override("font_size", 46)
+    title.add_theme_font_size_override("font_size", 44)
     title.add_theme_color_override("font_color", Color(0.94, 0.92, 0.88))
     col.add_child(title)
 
     var subtitle: Label = Label.new()
-    subtitle.text = "CHAPTER I: THE AWAKENING  —  OUTPOST ZERO"
-    subtitle.add_theme_font_size_override("font_size", 16)
-    subtitle.add_theme_color_override("font_color", Color(0.78, 0.42, 0.28))
+    subtitle.text = "CHAPTER I: THE AWAKENING  —  LEVELS 1 & 2"
+    subtitle.add_theme_font_size_override("font_size", 15)
+    subtitle.add_theme_color_override("font_color", Color(0.82, 0.44, 0.28))
     col.add_child(subtitle)
 
     var spacer: Control = Control.new()
-    spacer.custom_minimum_size = Vector2(0, 14)
+    spacer.custom_minimum_size = Vector2(0, 10)
     col.add_child(spacer)
 
     var play_btn: Button = Button.new()
-    play_btn.text = "ENTER OUTPOST ZERO"
-    play_btn.custom_minimum_size = Vector2(0, 66)
-    play_btn.add_theme_font_size_override("font_size", 22)
+    play_btn.text = "LEVEL 1: OUTPOST ZERO"
+    play_btn.custom_minimum_size = Vector2(0, 60)
+    play_btn.add_theme_font_size_override("font_size", 21)
     play_btn.add_theme_color_override("font_color", Color(0.06, 0.08, 0.10))
     play_btn.add_theme_stylebox_override("normal", _make_editorial_btn_style(true))
     play_btn.pressed.connect(func():
@@ -237,10 +289,24 @@ func _build_editorial_ui() -> void:
     )
     col.add_child(play_btn)
 
+    var l2_unlocked: bool = GameState.completed_levels.has(1)
+    var play_l2_btn: Button = Button.new()
+    play_l2_btn.text = "LEVEL 2: PINE RIDGE RAVINE" if l2_unlocked else "LEVEL 2: PINE RIDGE RAVINE (PLAY)"
+    play_l2_btn.custom_minimum_size = Vector2(0, 56)
+    play_l2_btn.add_theme_font_size_override("font_size", 19)
+    play_l2_btn.add_theme_color_override("font_color", Color(0.42, 0.95, 0.85))
+    play_l2_btn.add_theme_stylebox_override("normal", _make_editorial_btn_style(false))
+    play_l2_btn.pressed.connect(func():
+        GameState.trigger_haptic(25)
+        AudioDirector.play_sfx("res://assets/audio/sfx_interact.wav")
+        get_tree().change_scene_to_file("res://scenes/level2_pine_ridge_ravine.tscn")
+    )
+    col.add_child(play_l2_btn)
+
     var journal_btn: Button = Button.new()
     journal_btn.text = "FIELD JOURNAL"
-    journal_btn.custom_minimum_size = Vector2(0, 58)
-    journal_btn.add_theme_font_size_override("font_size", 19)
+    journal_btn.custom_minimum_size = Vector2(0, 52)
+    journal_btn.add_theme_font_size_override("font_size", 18)
     journal_btn.add_theme_color_override("font_color", Color(0.92, 0.90, 0.86))
     journal_btn.add_theme_stylebox_override("normal", _make_editorial_btn_style(false))
     journal_btn.pressed.connect(_open_journal)
@@ -248,8 +314,8 @@ func _build_editorial_ui() -> void:
 
     var settings_btn: Button = Button.new()
     settings_btn.text = "SETTINGS"
-    settings_btn.custom_minimum_size = Vector2(0, 58)
-    settings_btn.add_theme_font_size_override("font_size", 19)
+    settings_btn.custom_minimum_size = Vector2(0, 52)
+    settings_btn.add_theme_font_size_override("font_size", 18)
     settings_btn.add_theme_color_override("font_color", Color(0.92, 0.90, 0.86))
     settings_btn.add_theme_stylebox_override("normal", _make_editorial_btn_style(false))
     settings_btn.pressed.connect(_open_settings)
@@ -257,15 +323,15 @@ func _build_editorial_ui() -> void:
 
     var credits_btn: Button = Button.new()
     credits_btn.text = "CREDITS & OFFLINE PRIVACY"
-    credits_btn.custom_minimum_size = Vector2(0, 58)
-    credits_btn.add_theme_font_size_override("font_size", 19)
+    credits_btn.custom_minimum_size = Vector2(0, 52)
+    credits_btn.add_theme_font_size_override("font_size", 18)
     credits_btn.add_theme_color_override("font_color", Color(0.92, 0.90, 0.86))
     credits_btn.add_theme_stylebox_override("normal", _make_editorial_btn_style(false))
     credits_btn.pressed.connect(_open_credits)
     col.add_child(credits_btn)
 
     var footer: Label = Label.new()
-    footer.text = "v0.5.0  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
+    footer.text = "v0.6.0  •  Offline-First  •  Zero Login  •  Created by Suman Debnath"
     footer.anchor_left = 0.06
     footer.anchor_right = 0.94
     footer.anchor_top = 0.92
@@ -275,7 +341,6 @@ func _build_editorial_ui() -> void:
     add_child(footer)
 
 func _build_welcome_intro_overlay() -> void:
-    # Full-screen matte charcoal theatrical intro matching the exact tectonic-fault title shear!
     _intro_layer = Control.new()
     _intro_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
     add_child(_intro_layer)
@@ -313,22 +378,19 @@ func _build_welcome_intro_overlay() -> void:
     )
 
 func _process(delta: float) -> void:
-    # Smooth cinematic twilight camera pan on Main Menu
-    if _bg_cam != null:
+    if _bg_cam != null and _bg_cam.is_inside_tree():
         _bg_cam_time += delta
-        _bg_cam.position = Vector3(-1.5 + sin(_bg_cam_time * 0.16) * 2.2, 2.35 + cos(_bg_cam_time * 0.12) * 0.18, 4.2 + cos(_bg_cam_time * 0.14) * 1.1)
-        _bg_cam.look_at(Vector3(4.2, 1.75, -7.5), Vector3.UP)
+        _bg_cam.position = Vector3(-1.5 + sin(_bg_cam_time * 0.16) * 2.0, 2.3 + cos(_bg_cam_time * 0.12) * 0.16, 4.2 + cos(_bg_cam_time * 0.14) * 1.0)
+        _bg_cam.look_at(Vector3(4.2, 1.85, -7.8), Vector3.UP)
 
     if _intro_active and _intro_layer != null:
         _intro_time += delta
-        # 0.0 -> 0.85s: gentle editorial fade in (unshifted)
         if _intro_time < 0.85:
             var a: float = clamp(_intro_time / 0.85, 0.0, 1.0)
             _intro_top.modulate.a = a
             _intro_bot.modulate.a = a
             _intro_top.position.x = -12.0
             _intro_bot.position.x = 12.0
-        # 0.85 -> 1.65s: crisp tectonic fault-line shear into fractured alignment
         elif _intro_time < 1.65:
             if not _shear_played:
                 _shear_played = true
@@ -341,11 +403,9 @@ func _process(delta: float) -> void:
             _intro_bot.position.x = lerpf(12.0, 0.0, ease_out) - tremor
             _intro_top.modulate.a = 1.0
             _intro_bot.modulate.a = 1.0
-        # 1.65 -> 2.75s: calm theatrical hold
         elif _intro_time < 2.75:
             _intro_top.position.x = 0.0
             _intro_bot.position.x = 0.0
-        # 2.75 -> 3.55s: smooth crossfade into live 3D twilight Main Menu
         elif _intro_time < 3.55:
             var fade: float = 1.0 - clamp((_intro_time - 2.75) / 0.80, 0.0, 1.0)
             _intro_layer.modulate.a = fade
@@ -383,7 +443,6 @@ func _build_modals() -> void:
     _modal_backdrop.visible = false
     add_child(_modal_backdrop)
 
-    # 1. Field Journal Modal
     _journal_panel = _make_modal_panel()
     var j_box: VBoxContainer = VBoxContainer.new()
     j_box.add_theme_constant_override("separation", 14)
@@ -412,7 +471,6 @@ func _build_modals() -> void:
     j_close.pressed.connect(_close_all_modals)
     j_box.add_child(j_close)
 
-    # 2. Settings Modal
     _settings_panel = _make_modal_panel()
     var s_box: VBoxContainer = VBoxContainer.new()
     s_box.add_theme_constant_override("separation", 16)
@@ -483,7 +541,6 @@ func _build_modals() -> void:
     )
     s_box.add_child(s_close)
 
-    # 3. Credits & Offline Privacy Modal
     _credits_panel = _make_modal_panel()
     var c_box: VBoxContainer = VBoxContainer.new()
     c_box.add_theme_constant_override("separation", 16)
@@ -496,7 +553,7 @@ func _build_modals() -> void:
     c_box.add_child(c_title)
 
     var info: Label = Label.new()
-    info.text = "ECHOES OF EARTH v0.5.0
+    info.text = "ECHOES OF EARTH v0.6.0
 A SuPra Studio Original
 
 Creator & Director: Suman Debnath
@@ -529,7 +586,7 @@ func _open_journal() -> void:
         child.queue_free()
     if GameState.journal_entries.is_empty():
         var empty_lbl: Label = Label.new()
-        empty_lbl.text = "No entries recorded yet. Enter Outpost Zero and inspect the field recorder, corkboard, coffee mug, Piezolite cluster, and seismic console."
+        empty_lbl.text = "No entries recorded yet. Enter Outpost Zero or Pine Ridge Ravine to uncover scientific notes and Piezolite anomalies."
         empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
         empty_lbl.add_theme_font_size_override("font_size", 18)
         _journal_list.add_child(empty_lbl)
