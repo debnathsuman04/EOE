@@ -478,7 +478,7 @@ func _build_modals() -> void:
     s_close.add_theme_stylebox_override("normal", _make_editorial_btn_style(true))
     s_close.add_theme_color_override("font_color", Color(0.06, 0.08, 0.10))
     s_close.pressed.connect(func():
-        SaveVault.save_progress(GameState.journal_entries, GameState.completed_levels)
+        SaveVault.save_progress()
         _close_all_modals()
     )
     s_box.add_child(s_close)
